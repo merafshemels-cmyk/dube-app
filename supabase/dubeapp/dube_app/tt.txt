@@ -1,0 +1,131 @@
+﻿00:00 +0: loading C:/dube app/dubeapp/dube_app/test/balance_test.dart
+00:00 +0: C:/dube app/dubeapp/dube_app/test/balance_test.dart: calculateBalance zero balance: no records at all
+00:00 +1: C:/dube app/dubeapp/dube_app/test/balance_test.dart: calculateBalance zero balance: a payment on an empty ledger stays at zero
+00:00 +2: C:/dube app/dubeapp/dube_app/test/balance_test.dart: calculateBalance one credit
+00:00 +3: C:/dube app/dubeapp/dube_app/test/balance_test.dart: calculateBalance multiple credits
+00:00 +4: C:/dube app/dubeapp/dube_app/test/balance_test.dart: calculateBalance partial payment
+00:00 +5: C:/dube app/dubeapp/dube_app/test/balance_test.dart: calculateBalance full payment brings the balance to zero
+00:00 +6: C:/dube app/dubeapp/dube_app/test/balance_test.dart: calculateBalance multiple payments
+00:00 +7: C:/dube app/dubeapp/dube_app/test/balance_test.dart: calculateBalance overpayment never produces a negative balance
+00:00 +8: C:/dube app/dubeapp/dube_app/test/balance_test.dart: calculateBalance duplicate retry: the same credit listed twice is counted once
+00:00 +9: C:/dube app/dubeapp/dube_app/test/balance_test.dart: calculateBalance duplicate retry: the same payment listed twice is counted once
+00:00 +10: C:/dube app/dubeapp/dube_app/test/balance_test.dart: calculateBalance a customer balance only ever counts that customer's own records
+00:00 +11: C:/dube app/dubeapp/dube_app/test/balance_test.dart: ShopCustomer balance delegates to the centralized formula
+00:00 +12: C:/dube app/dubeapp/dube_app/test/balance_test.dart: ShopCustomer offline records count: a pending local sale affects the displayed local balance
+00:00 +13: C:/dube app/dubeapp/dube_app/test/balance_test.dart: ShopCustomer synchronized records count exactly like pending ones
+00:00 +14: C:/dube app/dubeapp/dube_app/test/balance_test.dart: ShopCustomer duplicate retry: duplicate rows in the customer are counted once
+00:00 +15: C:/dube app/dubeapp/dube_app/test/balance_test.dart: ledger consistency every ledger balance equals the centralized formula for its prefix
+00:00 +16: C:/dube app/dubeapp/dube_app/test/balance_test.dart: ledger consistency a payment recorded before any credit still agrees with the balance
+00:00 +17: C:/dube app/dubeapp/dube_app/test/balance_test.dart: payment screen ReceivePaymentSheet shows the centralized outstanding and rejects overpayment
+00:01 +18: C:/dube app/dubeapp/dube_app/test/balance_test.dart: payment screen ReceivePaymentSheet shows the centralized outstanding and rejects overpayment
+00:01 +19: C:/dube app/dubeapp/dube_app/test/balance_test.dart: payment screen ReceivePaymentSheet shows the centralized outstanding and rejects overpayment
+00:01 +20: C:/dube app/dubeapp/dube_app/test/balance_test.dart: payment screen ReceivePaymentSheet shows the centralized outstanding and rejects overpayment
+00:01 +21: C:/dube app/dubeapp/dube_app/test/balance_test.dart: payment screen ReceivePaymentSheet shows the centralized outstanding and rejects overpayment
+00:01 +22: C:/dube app/dubeapp/dube_app/test/balance_test.dart: payment screen ReceivePaymentSheet shows the centralized outstanding and rejects overpayment
+00:01 +23: C:/dube app/dubeapp/dube_app/test/balance_test.dart: payment screen ReceivePaymentSheet shows the centralized outstanding and rejects overpayment
+00:01 +24: C:/dube app/dubeapp/dube_app/test/balance_test.dart: payment screen ReceivePaymentSheet shows the centralized outstanding and rejects overpayment
+00:03 +25: C:/dube app/dubeapp/dube_app/test/financial_history_test.dart: shop owner customer history shows total credit, total payments, and outstanding
+00:04 +26: C:/dube app/dubeapp/dube_app/test/financial_history_test.dart: shop owner customer history lists the merged history with a pending-record status
+00:04 +27: C:/dube app/dubeapp/dube_app/test/financial_history_test.dart: shop owner customer history filters the history between All, Credit, and Payments
+00:05 +28: C:/dube app/dubeapp/dube_app/test/financial_history_test.dart: shop owner customer history shows a per-filter empty state when nothing matches
+00:06 +29: C:/dube app/dubeapp/dube_app/test/financial_history_test.dart: (tearDownAll)
+00:13 +29: C:/dube app/dubeapp/dube_app/test/my_credits_test.dart: shows the empty state when there is no history yet
+00:15 +30: C:/dube app/dubeapp/dube_app/test/my_credits_test.dart: shows the empty state when there is no history yet
+00:15 +31: C:/dube app/dubeapp/dube_app/test/my_credits_test.dart: shows the empty state when there is no history yet
+00:15 +32: C:/dube app/dubeapp/dube_app/test/my_credits_test.dart: shows the empty state when there is no history yet
+00:15 +33: C:/dube app/dubeapp/dube_app/test/offline_sync_test.dart: D: offline sales survive an app restart (persisted on disk)
+00:15 +34: C:/dube app/dubeapp/dube_app/test/my_credits_test.dart: merges sales and payments newest-first
+00:15 +35: C:/dube app/dubeapp/dube_app/test/my_credits_test.dart: merges sales and payments newest-first
+00:15 +36: C:/dube app/dubeapp/dube_app/test/offline_sync_test.dart: F: connection dropping mid-upload retries without losing the sale
+00:15 +37: C:/dube app/dubeapp/dube_app/test/my_credits_test.dart: shows the sync status on every ledger card
+00:16 +38: C:/dube app/dubeapp/dube_app/test/offline_sync_test.dart: G: a failing sale never blocks the rest of the queue
+00:16 +39: C:/dube app/dubeapp/dube_app/test/my_credits_test.dart: opens a receipt from a payment card
+00:16 +40: C:/dube app/dubeapp/dube_app/test/my_credits_test.dart: opens a receipt from a payment card
+00:16 +41: C:/dube app/dubeapp/dube_app/test/my_credits_test.dart: opens a receipt from a payment card
+00:16 +42: C:/dube app/dubeapp/dube_app/test/my_credits_test.dart: opens a receipt from a payment card
+00:16 +43: C:/dube app/dubeapp/dube_app/test/my_credits_test.dart: opens a receipt from a payment card
+00:16 +44: C:/dube app/dubeapp/dube_app/test/offline_sync_test.dart: L: a manual retry after a lost ack never creates a duplicate
+00:16 +45: C:/dube app/dubeapp/dube_app/test/my_credits_test.dart: realtimeUpdates stream reloads the ledger
+00:16 +46: C:/dube app/dubeapp/dube_app/test/offline_sync_test.dart: M: Retry all uploads every stuck sale
+00:16 +47: C:/dube app/dubeapp/dube_app/test/offline_sync_test.dart: N: a manual retry that still fails keeps the sale stored
+00:17 +48: C:/dube app/dubeapp/dube_app/test/offline_sync_test.dart: O: pending count drops to zero once Retry all succeeds
+00:17 +49: C:/dube app/dubeapp/dube_app/test/offline_sync_test.dart: P: payment recorded online syncs immediately and the customer is notified
+00:17 +50: C:/dube app/dubeapp/dube_app/test/offline_sync_test.dart: Q: payment recorded with no internet stays on the device, never duplicated
+00:17 +51: C:/dube app/dubeapp/dube_app/test/offline_sync_test.dart: R: a queued payment uploads as soon as connectivity returns
+00:17 +52: C:/dube app/dubeapp/dube_app/test/offline_sync_test.dart: S: offline payments survive an app restart (persisted on disk)
+00:17 +53: C:/dube app/dubeapp/dube_app/test/offline_sync_test.dart: T: duplicate delivery of the same payment collapses to one server row
+00:17 +54: C:/dube app/dubeapp/dube_app/test/offline_sync_test.dart: U: a manual payment retry uploads a stuck payment
+00:18 +55: C:/dube app/dubeapp/dube_app/test/offline_sync_test.dart: V: Retry all uploads stuck payments and pending count covers payments
+00:18 +56: C:/dube app/dubeapp/dube_app/test/offline_sync_test.dart: (tearDownAll)
+00:19 +56: C:/dube app/dubeapp/dube_app/test/profile_test.dart: profile loading shows name, formatted phone, and account information
+00:21 +57: C:/dube app/dubeapp/dube_app/test/profile_test.dart: profile loading shows name, formatted phone, and account information
+00:21 +58: C:/dube app/dubeapp/dube_app/test/profile_test.dart: profile loading shows the shopper account type for a shopper
+00:21 +59: C:/dube app/dubeapp/dube_app/test/profile_test.dart: profile editing saves an edited name and reflects it immediately
+00:22 +60: C:/dube app/dubeapp/dube_app/test/profile_test.dart: profile editing saves an edited name and reflects it immediately
+00:22 +61: C:/dube app/dubeapp/dube_app/test/profile_test.dart: profile editing saves an edited name and reflects it immediately
+00:22 +62: C:/dube app/dubeapp/dube_app/test/profile_test.dart: profile editing saves an edited name and reflects it immediately
+00:22 +63: C:/dube app/dubeapp/dube_app/test/profile_test.dart: profile editing saves an edited name and reflects it immediately
+00:22 +64: C:/dube app/dubeapp/dube_app/test/profile_test.dart: profile editing saves an edited name and reflects it immediately
+00:22 +65: C:/dube app/dubeapp/dube_app/test/profile_test.dart: profile editing saves an edited name and reflects it immediately
+00:22 +66: C:/dube app/dubeapp/dube_app/test/profile_test.dart: profile editing saves an edited name and reflects it immediately
+00:22 +67: C:/dube app/dubeapp/dube_app/test/profile_test.dart: profile editing saves an edited name and reflects it immediately
+00:22 +68: C:/dube app/dubeapp/dube_app/test/profile_test.dart: profile editing saves an edited name and reflects it immediately
+00:22 +69: C:/dube app/dubeapp/dube_app/test/profile_test.dart: profile editing saves an edited name and reflects it immediately
+00:22 +70: C:/dube app/dubeapp/dube_app/test/profile_test.dart: profile editing saves an edited name and reflects it immediately
+00:22 +71: C:/dube app/dubeapp/dube_app/test/profile_test.dart: profile editing saves an edited name and reflects it immediately
+00:22 +72: C:/dube app/dubeapp/dube_app/test/profile_test.dart: profile editing saves an edited name and reflects it immediately
+00:22 +73: C:/dube app/dubeapp/dube_app/test/profile_test.dart: profile editing saves an edited name and reflects it immediately
+00:22 +74: C:/dube app/dubeapp/dube_app/test/profile_test.dart: profile editing saves an edited name and reflects it immediately
+00:22 +75: C:/dube app/dubeapp/dube_app/test/profile_test.dart: profile editing saves an edited name and reflects it immediately
+00:22 +76: C:/dube app/dubeapp/dube_app/test/profile_test.dart: profile editing saves an edited name and reflects it immediately
+00:22 +77: C:/dube app/dubeapp/dube_app/test/profile_test.dart: profile editing rejects an empty name without saving
+00:23 +78: C:/dube app/dubeapp/dube_app/test/profile_test.dart: profile editing cancelling the editor saves nothing
+00:23 +79: C:/dube app/dubeapp/dube_app/test/profile_test.dart: logout calls onLogout when Log Out is pressed
+00:23 +80: C:/dube app/dubeapp/dube_app/test/profile_test.dart: phone protection phone is displayed read-only and is never an editable field
+00:23 +81: C:/dube app/dubeapp/dube_app/test/profile_test.dart: AuthService.updateProfile rejects an empty name without any network call
+00:24 +82: C:/dube app/dubeapp/dube_app/test/profile_test.dart: AuthService.updateProfile rejects updates when there is no signed-in session
+00:24 +83: C:/dube app/dubeapp/dube_app/test/shop_reports_screen_test.dart: shows daily totals, outstanding, and customers owing
+00:27 +84: C:/dube app/dubeapp/dube_app/test/shop_search_screen_test.dart: typing is debounced: one search per pause, not per keystroke
+00:27 +85: C:/dube app/dubeapp/dube_app/test/shop_search_screen_test.dart: typing is debounced: one search per pause, not per keystroke
+00:27 +86: C:/dube app/dubeapp/dube_app/test/shop_search_screen_test.dart: typing is debounced: one search per pause, not per keystroke
+00:28 +87: C:/dube app/dubeapp/dube_app/test/shop_search_screen_test.dart: typing is debounced: one search per pause, not per keystroke
+00:29 +88: C:/dube app/dubeapp/dube_app/test/shop_search_screen_test.dart: clearing the query stops searching and shows the hint
+00:30 +89: C:/dube app/dubeapp/dube_app/test/supabase_integration_test.dart: (setUpAll)
+00:30 +90: C:/dube app/dubeapp/dube_app/test/supabase_integration_test.dart: (setUpAll)
+00:31 +91: C:/dube app/dubeapp/dube_app/test/supabase_integration_test.dart: (setUpAll)
+00:31 +92: C:/dube app/dubeapp/dube_app/test/supabase_integration_test.dart: (setUpAll)
+00:32 +93: C:/dube app/dubeapp/dube_app/test/supabase_integration_test.dart: (setUpAll)
+00:32 +94: C:/dube app/dubeapp/dube_app/test/supabase_integration_test.dart: (setUpAll)
+00:33 +94: C:/dube app/dubeapp/dube_app/test/supabase_integration_test.dart: Test 1 ├óÔé¼ÔÇØ upsert_transaction is idempotent
+00:35 +95: C:/dube app/dubeapp/dube_app/test/widget_test.dart: auth screen switches between login and registration forms
+00:35 +96: C:/dube app/dubeapp/dube_app/test/widget_test.dart: auth screen switches between login and registration forms
+00:36 +97: C:/dube app/dubeapp/dube_app/test/widget_test.dart: auth screen switches between login and registration forms
+00:36 +98: C:/dube app/dubeapp/dube_app/test/supabase_integration_test.dart: Test 4 ├óÔé¼ÔÇØ a customer registering later gets retroactively linked
+00:37 +99: C:/dube app/dubeapp/dube_app/test/supabase_integration_test.dart: Test 5 ├óÔé¼ÔÇØ RLS isolates shop owners and customers
+00:42 +100: C:/dube app/dubeapp/dube_app/test/supabase_integration_test.dart: Test 6 ├óÔé¼ÔÇØ notification history is persisted and scoped
+00:44 +101: C:/dube app/dubeapp/dube_app/test/supabase_integration_test.dart: Test 7 ├óÔé¼ÔÇØ profile editing is scoped to the user and the phone is protected
+00:45 +102: C:/dube app/dubeapp/dube_app/test/supabase_integration_test.dart: Test 8 ├óÔé¼ÔÇØ search helpers are shop-scoped and match partials
+00:49 +103: C:/dube app/dubeapp/dube_app/test/supabase_integration_test.dart: Test 9 ├óÔé¼ÔÇØ signUp registers a profile and auto-creates a shop for shoppers
+00:49 +103 -1: C:/dube app/dubeapp/dube_app/test/supabase_integration_test.dart: Test 9 ├óÔé¼ÔÇØ signUp registers a profile and auto-creates a shop for shoppers [E]
+  'package:gotrue/src/gotrue_client.dart': Failed assertion: line 434 pos 7: '_asyncStorage != null': You need to provide asyncStorage to perform pkce flow.
+  dart:core                                           _AssertionError._throwNew
+  package:gotrue/src/gotrue_client.dart 434:7         GoTrueClient._generatePKCECodeChallenge
+  package:gotrue/src/gotrue_client.dart 259:35        GoTrueClient.signUp
+  package:dube_app/services/auth_service.dart 118:41  AuthService.signUp
+  test\supabase_integration_test.dart 620:36          main.<fn>.register
+  test\supabase_integration_test.dart 650:29          main.<fn>
+  
+00:49 +103 -1: C:/dube app/dubeapp/dube_app/test/supabase_integration_test.dart: Test 10 ├óÔé¼ÔÇØ payment is idempotent, linked, notified, and reflected
+00:52 +104 -1: C:/dube app/dubeapp/dube_app/test/supabase_integration_test.dart: Test 11 ├óÔé¼ÔÇØ offline-first sale is persisted, auto-synced, and notifies
+00:53 +105 -1: C:/dube app/dubeapp/dube_app/test/supabase_integration_test.dart: Test 12 ├óÔé¼ÔÇØ push plumbing: device tokens scoped, edge function guarded
+00:54 +105 -2: C:/dube app/dubeapp/dube_app/test/supabase_integration_test.dart: Test 12 ├óÔé¼ÔÇØ push plumbing: device tokens scoped, edge function guarded [E]
+  Expected: <401>
+    Actual: <503>
+  edge function must reject callers missing the shared secret
+  
+  package:matcher                                     expect
+  package:flutter_test/src/widget_tester.dart 473:18  expect
+  test\supabase_integration_test.dart 878:7           main.<fn>
+  
+00:54 +105 -2: C:/dube app/dubeapp/dube_app/test/supabase_integration_test.dart: (tearDownAll)
+01:00 +105 -2: Some tests failed.

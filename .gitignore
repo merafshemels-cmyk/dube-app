@@ -1,0 +1,29 @@
+# Secrets and local environment (never commit real keys)
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+.dart_tool/
+.packages
+.pub-cache/
+
+# Generated build output
+build/
+**/Flutter/ephemeral/
+*.apk
+
+# IDE / OS files
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Local scratch and agent tooling
+.temp/
+.opencode/
+opencode.json
+ui-ux-pro-max-skill/
+supabase.zip
