@@ -179,7 +179,7 @@ export const onboardingCopy: Record<DubeLang, { titles: string[]; bodies: string
   },
   am: {
     titles: [
-      'ወደ ዱቤ እንኳን ደህና መጡ',
+      'እንኳን ወደ ዱቤ በደህና መጡ',
       'ዱቤን በሴኮንዶች ውስጥ ስጥ',
       'ክፍያዎችን በግልጽ መዝግብ',
       'ሱቅዎ በአንድ እይታ',
