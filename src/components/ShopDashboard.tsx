@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { User } from '@supabase/supabase-js';
 import type { DubeLang } from '../lib/dubeStrings';
-import { greeting, relativeDate, tr } from '../lib/dubeAppStrings';
+import { relativeDate, tr } from '../lib/dubeAppStrings';
 import { money, plainMoney, isPendingSync, phone as formatPhone } from '../lib/dubeFormats';
 import type { Customer, Ledger, Shop } from '../lib/dubeData';
 import { computeMetrics } from '../lib/dubeData';
@@ -129,10 +129,7 @@ export function ShopDashboard({
       <section className="dube-hero dube-hero-gradient">
         <div className="dube-hero-top">
           <div className="dube-hero-copy">
-            <h1 className="dube-greeting-line">
-              {greeting(lang)}, {firstName}
-            </h1>
-            <p className="dube-hero-shop">{shopName}</p>
+            <h1 className="dube-hero-title">{shopName}</h1>
           </div>
           <div className="dube-hero-actions">
             <DubeLanguageToggle lang={lang} onChange={onLangChange} dark />

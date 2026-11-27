@@ -7,8 +7,6 @@ import { formatPhoneForDisplay } from '../lib/phone';
 import { DubeAvatar } from './DubeAvatar';
 
 export function CustomersView({
-  shop,
-  ledger,
   customers,
   lang,
   loading,
@@ -38,39 +36,30 @@ export function CustomersView({
     return () => window.clearTimeout(timer);
   }, [searchText]);
 
-  const pendingCount = useMemo(
-    () =>
-      ledger.sales.filter((sale) => isPendingSync(sale.sync_status)).length +
-      ledger.payments.filter((payment) => isPendingSync(payment.sync_status)).length,
-    [ledger],
-  );
-
+  // Flutter's customer register groups entries by phone (or name when the
+  // phone is missing) so the same person never appears twice in the list.
   const visibleCustomers = useMemo(() => {
-    if (!query) return customers;
-    return customers.filter((customer) =>
-      [customer.name, customer.phone, formatPhoneForDisplay(customer.phone)]
-        .join(' ')
-        .toLowerCase()
-        .includes(query),
-    );
+    const matches = query
+      ? customers.filter((customer) =>
+          [customer.name, customer.phone, formatPhoneForDisplay(customer.phone)]
+            .join(' ')
+            .toLowerCase()
+            .includes(query),
+        )
+      : customers;
+    const seen = new Set<string>();
+    return matches.filter((customer) => {
+      const key = customer.phone || customer.name.toLowerCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
   }, [customers, query]);
 
   return (
-    <section className="dube-view" aria-label={tr(lang, 'customersTitle')}>
+    <section className="dube-view dube-view--customers" aria-label={tr(lang, 'customersTitle')}>
       <header className="dube-view-header dube-view-header--customers">
-        <div className="dube-title-group">
-          <h1>{tr(lang, 'customersTitle')}</h1>
-          <p className="dube-view-subtitle">{shop.shop_name}</p>
-        </div>
-        {pendingCount > 0 && (
-          <span className="dube-pending-summary">
-            {tr(lang, 'pendingCountLabel', { count: pendingCount })}
-          </span>
-        )}
-        <button className="dube-fab" type="button" onClick={onGiveCredit}>
-          <span aria-hidden="true">+</span>
-          {tr(lang, 'giveCredit')}
-        </button>
+        <h1 className="dube-view-title">{tr(lang, 'customersTitle')}</h1>
       </header>
 
       <label className="dube-search">
@@ -102,20 +91,19 @@ export function CustomersView({
             </div>
           ))}
         </div>
-      ) : customers.length === 0 ? (
-        <div className="dube-state dube-state--empty">
-          <h2>{tr(lang, 'noCustomersYet')}</h2>
-          <p className="dube-state-text">{tr(lang, 'noCustomersMessage')}</p>
-          <button className="dube-state-action" type="button" onClick={onGiveCredit}>
-            {tr(lang, 'giveCredit')}
-          </button>
-        </div>
       ) : visibleCustomers.length === 0 ? (
         <div className="dube-state dube-state--empty">
-          <h2>{tr(lang, 'noMatches')}</h2>
+          <h2>{query ? tr(lang, 'noMatches') : tr(lang, 'noCustomersYet')}</h2>
           <p className="dube-state-text">
-            {tr(lang, 'noMatchesQuery', { query: searchText.trim() })}
+            {query
+              ? tr(lang, 'noMatchesQuery', { query: searchText.trim() })
+              : tr(lang, 'noCustomersMessage')}
           </p>
+          {!query && (
+            <button className="dube-state-action" type="button" onClick={onGiveCredit}>
+              {tr(lang, 'giveCredit')}
+            </button>
+          )}
         </div>
       ) : (
         <ul className="dube-list">
@@ -165,6 +153,11 @@ export function CustomersView({
           })}
         </ul>
       )}
+
+      <button className="dube-fab dube-fab--floating" type="button" onClick={onGiveCredit}>
+        <span aria-hidden="true">＋</span>
+        {tr(lang, 'giveCredit')}
+      </button>
     </section>
   );
 }

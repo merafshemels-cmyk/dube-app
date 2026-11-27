@@ -3874,72 +3874,60 @@ label.dube-search .dube-search-input {
     background: var(--canvas);
   }
 
-  /* Customer name and phone get a full line; status moves beneath them. */
+  /* Flutter-style customer tiles: one tidy row with a compact status chip. */
   .dube-customer-row {
-    display: grid;
-    grid-template-columns: 46px minmax(0, 1fr);
-    grid-template-areas:
-      "avatar main"
-      "side side";
-    align-items: center;
-    column-gap: 12px;
-    row-gap: 8px;
+    gap: 10px;
     padding: 12px;
   }
 
-  .dube-customer-row > .dube-avatar {
-    grid-area: avatar;
+  .dube-customer-row .dube-customer-main {
+    min-width: 0;
   }
 
-  .dube-customer-row .dube-customer-main {
-    grid-area: main;
+  .dube-customer-name,
+  .dube-customer-meta {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .dube-customer-row .dube-customer-side {
-    grid-area: side;
-    align-items: center;
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: flex-start;
+    flex: 0 0 auto;
+    align-items: flex-end;
+    flex-direction: column;
+    gap: 4px;
   }
 
-  .dube-customer-row .dube-customer-chevron {
-    display: none;
+  .dube-customer-row .dube-status-chip {
+    padding: 4px 8px;
+    font-size: 11px;
   }
 
-  .dube-customer-name {
-    font-size: 15px;
+  /* Room for the floating action button above the bottom navigation. */
+  .dube-view--customers {
+    padding-bottom: 132px;
   }
 
-  .dube-customer-meta {
-    font-size: 13px;
+  .dube-fab--floating {
+    position: fixed;
+    right: 14px;
+    bottom: calc(78px + env(safe-area-inset-bottom));
+    z-index: 25;
+    box-shadow: 0 12px 28px rgba(2, 84, 236, 0.38);
   }
 }
 
-@media (max-width: 420px) {
-  /* Title on its own line, then the pending pill and the action button. */
-  .dube-view-header--customers {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    grid-template-areas:
-      "title title"
-      "pending action";
-    align-items: center;
-    column-gap: 10px;
-    row-gap: 10px;
+@media (min-width: 768px) {
+  .dube-view--customers {
+    padding-bottom: 110px;
   }
 
-  .dube-view-header--customers .dube-title-group {
-    grid-area: title;
-  }
-
-  .dube-view-header--customers .dube-pending-summary {
-    grid-area: pending;
-    justify-self: start;
-  }
-
-  .dube-view-header--customers .dube-fab {
-    grid-area: action;
-    justify-self: end;
+  .dube-fab--floating {
+    position: fixed;
+    right: 28px;
+    bottom: 28px;
+    z-index: 25;
+    box-shadow: 0 12px 28px rgba(2, 84, 236, 0.28);
   }
 }
