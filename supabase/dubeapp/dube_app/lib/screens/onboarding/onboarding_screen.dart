@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 
+import '../../l10n/dube_language.dart';
 import '../../l10n/dube_locale.dart';
 import '../../services/onboarding_prefs.dart';
 import '../../theme/dube_formats.dart';
@@ -122,6 +123,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         dark: true,
                       ),
                       const Spacer(),
+                      // Compact language menu for the introduction, so the
+                      // slides can be read in Amharic before sign-up.
+                      const _OnboardingLanguageMenu(),
+                      const SizedBox(width: DubeSpace.s8),
                       if (_page < slideCount - 1)
                         TextButton(
                           onPressed: _finish,
@@ -204,6 +209,78 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Top-right language menu for the introduction slides.
+///
+/// Renders nothing when there is no [DubeLocaleScope] (isolated widget tests),
+/// matching the behaviour of the app's other language controls.
+class _OnboardingLanguageMenu extends StatelessWidget {
+  const _OnboardingLanguageMenu();
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = DubeLocaleScope.maybeControllerOf(context);
+    if (controller == null) return const SizedBox.shrink();
+
+    return PopupMenuButton<DubeLanguage>(
+      tooltip: controller.language.label,
+      color: DubeColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(DubeSpace.s12),
+      ),
+      onSelected: (language) => controller.setLanguage(language),
+      itemBuilder: (context) => [
+        for (final language in DubeLanguage.values)
+          PopupMenuItem<DubeLanguage>(
+            value: language,
+            child: Row(
+              children: [
+                Text(
+                  language.label,
+                  style: const TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 14,
+                    color: DubeColors.ink,
+                  ),
+                ),
+                const Spacer(),
+                if (language == controller.language)
+                  const Icon(Icons.check, size: 18, color: DubeColors.blue),
+              ],
+            ),
+          ),
+      ],
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: DubeSpace.s10,
+          vertical: DubeSpace.s6,
+        ),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.10),
+          borderRadius: BorderRadius.circular(DubeSpace.s24),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.language, size: 16, color: Colors.white),
+            const SizedBox(width: 4),
+            Text(
+              controller.language.label,
+              style: const TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: Colors.white,
+              ),
+            ),
+            const Icon(Icons.arrow_drop_down, size: 16, color: Colors.white),
+          ],
+        ),
       ),
     );
   }
@@ -318,17 +395,28 @@ class _OnboardingPageState extends State<_OnboardingPage>
               height: 1.15,
               color: Colors.white,
               fontWeight: FontWeight.w800,
-              fontSize: widget.index == 0 ? 32 : 21,
+              fontSize: widget.index == 0 ? 34 : 23,
             ),
           ),
           const SizedBox(height: DubeSpace.s6),
           Text(
             widget.body,
             style: theme.textTheme.bodySmall?.copyWith(
-              color: DubeColors.onNavy.withValues(alpha: 0.86),
-              fontSize: 13,
+              color: Colors.white.withValues(alpha: 0.94),
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+              height: 1.35,
             ),
           ),
+          // The full privacy notice lives on the final slide, where the user
+          // sees it just before tapping "Get started".
+          if (widget.index == 3) ...[
+            const SizedBox(height: DubeSpace.s8),
+            _PrivacyNote(
+              title: s.tr('onboardingPrivacyTitle'),
+              body: s.tr('onboardingPrivacyBody'),
+            ),
+          ],
         ],
       ),
     );
@@ -459,9 +547,18 @@ class _OnboardingPageState extends State<_OnboardingPage>
       ),
     );
 
+    // Pull the copy up into the space below the illustration so the message
+    // reads directly under the shopkeeper. The last slide keeps a smaller
+    // lift because its privacy notice makes the block much taller.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [art, copy],
+      children: [
+        art,
+        Transform.translate(
+          offset: Offset(0, widget.index == 3 ? -16 : -56),
+          child: copy,
+        ),
+      ],
     );
   }
 
@@ -511,6 +608,62 @@ class _OnboardingPageState extends State<_OnboardingPage>
               ],
             ),
           ),
+        ),
+      );
+}
+
+/// Compact privacy notice shown on the last introduction slide.
+class _PrivacyNote extends StatelessWidget {
+  const _PrivacyNote({required this.title, required this.body});
+
+  final String title;
+  final String body;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: DubeSpace.s12,
+          vertical: DubeSpace.s10,
+        ),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(DubeSpace.s12),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                const Icon(
+                  Icons.privacy_tip_outlined,
+                  size: 14,
+                  color: Colors.white70,
+                ),
+                const SizedBox(width: DubeSpace.s6),
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: DubeSpace.s6),
+            Text(
+              body,
+              style: TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 11,
+                height: 1.35,
+                color: DubeColors.onNavy.withValues(alpha: 0.86),
+              ),
+            ),
+          ],
         ),
       );
 }

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -205,6 +206,109 @@ class AuthService {
     await _client.auth.signOut();
   }
 
+  /// The password-reset Edge Function name (public: the user is signed out).
+  static const passwordResetFunction = 'password-reset';
+
+  /// Sends a 6-digit reset code to the shopkeeper's linked Telegram chat.
+  Future<void> sendPasswordResetCode(String phone) async {
+    if (!isValidPhone(phone)) {
+      throw const PasswordResetException(
+        'INVALID_PHONE',
+        'Enter a valid Ethiopian phone number, e.g. 0912345678.',
+      );
+    }
+    await _invokePasswordReset({
+      'action': 'send',
+      'phone': toE164(phone),
+    });
+  }
+
+  /// Checks the Telegram code and changes the password for [phone].
+  ///
+  /// The code is single-use and expires after 5 minutes on the server. After a
+  /// successful change the user signs in normally with the new password.
+  Future<void> confirmPasswordReset({
+    required String phone,
+    required String code,
+    required String newPassword,
+  }) async {
+    if (!isValidPhone(phone)) {
+      throw const PasswordResetException(
+        'INVALID_PHONE',
+        'Enter a valid Ethiopian phone number, e.g. 0912345678.',
+      );
+    }
+    if (!RegExp(r'^\d{6}$').hasMatch(code)) {
+      throw const PasswordResetException(
+        'INVALID_CODE',
+        'Enter the 6-digit code.',
+      );
+    }
+    if (!RegExp(r'^\d{6}$').hasMatch(newPassword)) {
+      throw const PasswordResetException(
+        'INVALID_PASSWORD',
+        'Your password must be exactly 6 digits.',
+      );
+    }
+    await _invokePasswordReset({
+      'action': 'confirm',
+      'phone': toE164(phone),
+      'code': code,
+      'new_password': newPassword,
+    });
+  }
+
+  Future<void> _invokePasswordReset(Map<String, dynamic> body) async {
+    try {
+      final response = await _client.functions.invoke(
+        passwordResetFunction,
+        body: body,
+      );
+      final data = _resetBody(response.data);
+      if (response.status < 200 || response.status >= 300 || data['ok'] == false) {
+        throw PasswordResetException(
+          (data['code'] ?? 'RESET_FAILED').toString(),
+          (data['message'] ?? 'Could not reset your password.').toString(),
+        );
+      }
+    } on FunctionException catch (error) {
+      // A transport failure is reported by FunctionsClient as a
+      // FunctionsFetchException with status 0, not as a generic error.
+      if (error.status == 0) {
+        throw const PasswordResetException(
+          'OFFLINE',
+          'No internet connection. Connect and try again.',
+        );
+      }
+      final data = _resetBody(error.details);
+      throw PasswordResetException(
+        (data['code'] ?? 'RESET_FAILED').toString(),
+        (data['message'] ?? 'Could not reset your password.').toString(),
+      );
+    } on PasswordResetException {
+      rethrow;
+    } catch (_) {
+      throw const PasswordResetException(
+        'OFFLINE',
+        'No internet connection. Connect and try again.',
+      );
+    }
+  }
+
+  /// Function responses may arrive as a decoded map or a raw JSON string.
+  Map<String, dynamic> _resetBody(dynamic value) {
+    if (value is Map) return Map<String, dynamic>.from(value);
+    if (value is String && value.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(value);
+        if (decoded is Map) return Map<String, dynamic>.from(decoded);
+      } catch (_) {
+        // Fall through to the generic error below.
+      }
+    }
+    return const <String, dynamic>{};
+  }
+
   /// Updates the signed-in user's editable profile fields.
   ///
   /// Only [fullName] is accepted: the phone number is the linking key for a
@@ -313,6 +417,18 @@ class AuthService {
       role: isShopper ? AppRole.shopper : AppRole.customer,
     );
   }
+}
+
+/// Error from the password-reset Edge Function, with a stable machine code so
+/// the UI can show a localized message in English or Amharic.
+class PasswordResetException implements Exception {
+  const PasswordResetException(this.code, this.message);
+
+  final String code;
+  final String message;
+
+  @override
+  String toString() => 'PasswordResetException($code: $message)';
 }
 
 /// Maps raw Supabase auth errors to a localization key.

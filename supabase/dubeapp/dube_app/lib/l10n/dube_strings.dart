@@ -75,6 +75,33 @@ abstract class DubeStrings {
   String get registerSignInNote => tr('registerSignInNote');
   String get registerCreatedPending => tr('registerCreatedPending');
   String get errCreateFailed => tr('errCreateFailed');
+
+  String get forgotPassword => tr('forgotPassword');
+  String get forgotPasswordTitle => tr('forgotPasswordTitle');
+  String get forgotPasswordIntro => tr('forgotPasswordIntro');
+  String get forgotPasswordTelegramNote => tr('forgotPasswordTelegramNote');
+  String get openDubeBot => tr('openDubeBot');
+  String get openDubeBotFailed => tr('openDubeBotFailed');
+  String get sendResetCode => tr('sendResetCode');
+  String get resetCode => tr('resetCode');
+  String get resetCodeHint => tr('resetCodeHint');
+  String get newPassword => tr('newPassword');
+  String get confirmNewPassword => tr('confirmNewPassword');
+  String get changePassword => tr('changePassword');
+  String get resendCode => tr('resendCode');
+  String get codeSentTo => tr('codeSentTo');
+  String get resetPasswordDone => tr('resetPasswordDone');
+  String get backToSignIn => tr('backToSignIn');
+  String get resetErrNoAccount => tr('resetErrNoAccount');
+  String get resetErrTelegramNotLinked => tr('resetErrTelegramNotLinked');
+  String get resetErrTelegramNotConfigured =>
+      tr('resetErrTelegramNotConfigured');
+  String get resetErrCooldown => tr('resetErrCooldown');
+  String get resetErrExpired => tr('resetErrExpired');
+  String get resetErrInvalidCode => tr('resetErrInvalidCode');
+  String get resetErrTooMany => tr('resetErrTooMany');
+  String get resetErrOffline => tr('resetErrOffline');
+  String get resetErrGeneric => tr('resetErrGeneric');
 }
 
 class _EnStrings extends DubeStrings {
@@ -134,6 +161,45 @@ class _EnStrings extends DubeStrings {
     'registerCreatedPending':
         'Account created. Confirm it, then sign in with your phone number.',
     'errCreateFailed': 'Unable to create your account. Please try again.',
+
+    // ── Forgot password (Telegram code) ───────────────────────────────────
+    'forgotPassword': 'Forgot password?',
+    'forgotPasswordTitle': 'Reset your password',
+    'forgotPasswordIntro':
+        'Enter your registered phone number. We will send a 6-digit code to '
+        'the Telegram chat linked to your number.',
+    'forgotPasswordTelegramNote':
+        'If your number is not linked yet, tap below, press START in '
+        'Telegram, then share your phone number.',
+    'openDubeBot': 'Open @Dubeapp_bot in Telegram',
+    'openDubeBotFailed':
+        'Could not open Telegram. Search for @Dubeapp_bot instead.',
+    'sendResetCode': 'Send code',
+    'resetCode': 'Reset code',
+    'resetCodeHint': '6 digits from Telegram',
+    'newPassword': 'New password',
+    'confirmNewPassword': 'Confirm new password',
+    'changePassword': 'Change password',
+    'resendCode': 'Send a new code',
+    'codeSentTo': 'Code sent to {phone}. It expires in 5 minutes.',
+    'resetPasswordDone':
+        'Password changed. Sign in with your new 6-digit password.',
+    'backToSignIn': 'Back to sign in',
+    'resetErrNoAccount': 'No account is registered with this phone number.',
+    'resetErrTelegramNotLinked':
+        'Open @Dubeapp_bot in Telegram, press /start and share your phone '
+        'number first.',
+    'resetErrTelegramNotConfigured':
+        'The Telegram bot is not configured yet. Please try again later.',
+    'resetErrCooldown':
+        'Please wait a minute before asking for another code.',
+    'resetErrExpired': 'The code expired. Please request a new one.',
+    'resetErrInvalidCode': 'That code is incorrect. Please try again.',
+    'resetErrTooMany':
+        'Too many wrong codes. Please request a new one and try again.',
+    'resetErrOffline':
+        'No internet connection. Connect to the internet and try again.',
+    'resetErrGeneric': 'Could not change the password. Please try again.',
 
     // ── Shared widgets ────────────────────────────────────────────────────
     'today': 'Today',
@@ -415,6 +481,11 @@ class _EnStrings extends DubeStrings {
     'onboardingDashboardTitle': 'Your shop, at a glance',
     'onboardingDashboardBody':
         'See who owes you, track totals and watch your numbers grow with live charts.',
+    'onboardingPrivacyTitle': 'Your privacy',
+    'onboardingPrivacyBody':
+        'Dube saves your shop, customers, sales and payments on this device so the app opens offline. '
+        'We use your phone number to link your credit records and to send sale and payment messages. '
+        'We never sell your data; you can delete your account in Settings.',
     'onboardingItemOne': 'Sugar 1 kg',
     'onboardingItemTwo': 'Oil 5 liter',
     'onboardingItemThree': 'Rice 5 kg',
@@ -472,6 +543,44 @@ class _AmStrings extends DubeStrings {
     'registerSignInNote': 'በስልክ ቁጥርዎ እና በ6 አሃዝ የይለፍ ቃልዎ ይገባሉ።',
     'registerCreatedPending': 'መለያ ተፈጥሯል። አረጋግጡት፣ ከዚያ በስልክ ቁጥርዎ ይግቡ።',
     'errCreateFailed': 'መለያዎን መፍጠር አልተቻለም። እባክዎ እንደገና ይሞክሩ።',
+
+    // ── Forgot password (Telegram code) ───────────────────────────────────
+    'forgotPassword': 'የይለፍ ቃል ረስተሃል?',
+    'forgotPasswordTitle': 'የይለፍ ቃልዎን ይቀይሩ',
+    'forgotPasswordIntro':
+        'የተመዘገቡበትን የስልክ ቁጥር ያስገቡ። የ6 አሃዝ ኮድ ከቁጥርዎ ጋር '
+        'የተገናኘው የቴሌግራም ውይይት ይልካለን።',
+    'forgotPasswordTelegramNote':
+        'ቁጥርዎ ገና ካልተገናኘ፣ ከታች ይጫኑ፣ በቴሌግራም START ይጫኑ፣ '
+        'ከዚያ ስልክ ቁጥርዎን ያጋሩ።',
+    'openDubeBot': '@Dubeapp_botን በቴሌግራም ክፈት',
+    'openDubeBotFailed':
+        'ቴሌግራምን መክፈት አልተቻለም። @Dubeapp_botን ፈልገው ይክፈቱ።',
+    'sendResetCode': 'ኮድ ላክ',
+    'resetCode': 'የማስተካከያ ኮድ',
+    'resetCodeHint': 'ከቴሌግራም የመጣ 6 አሃዝ',
+    'newPassword': 'አዲስ የይለፍ ቃል',
+    'confirmNewPassword': 'አዲሱን የይለፍ ቃል ያረጋግጡ',
+    'changePassword': 'የይለፍ ቃል ይቀይሩ',
+    'resendCode': 'አዲስ ኮድ ላክ',
+    'codeSentTo': 'ኮድ ወደ {phone} ተልኳል። በ5 ደቂቃዎች ውስጥ ያበቃል።',
+    'resetPasswordDone':
+        'የይለፍ ቃል ተቀይሯል። በአዲሱ 6 አሃዝ የይለፍ ቃል ይግቡ።',
+    'backToSignIn': 'ወደ መግቢያ ተመለስ',
+    'resetErrNoAccount': 'በዚህ የስልክ ቁጥር የተመዘገበ መለያ የለም።',
+    'resetErrTelegramNotLinked':
+        'መጀመሪያ @Dubeapp_botን በቴሌግራም ክፈቱ፣ /start ይጫኑና '
+        'ስልክ ቁጥርዎን ያጋሩ።',
+    'resetErrTelegramNotConfigured':
+        'የቴሌግራም ቦት ገና አልተዋቀረም። እባክዎ ቆይተው እንደገና ይሞክሩ።',
+    'resetErrCooldown': 'ሌላ ኮድ ከመጠየቅዎ በፊት አንድ ደቂቃ ይጠብቁ።',
+    'resetErrExpired': 'ኮዱ ጊዜው አልፎበታል። እባክዎ አዲስ ይጠይቁ።',
+    'resetErrInvalidCode': 'ያ ኮድ ትክክል አይደለም። እባክዎ እንደገና ይሞክሩ።',
+    'resetErrTooMany':
+        'ብዙ የተሳሳቱ ኮዶች። እባክዎ አዲስ ኮድ ይጠይቁ።',
+    'resetErrOffline':
+        'የኢንተርኔት ግንኙነት የለም። እባክዎ ከመስመር ጋር ተገናኝተው እንደገና ይሞክሩ።',
+    'resetErrGeneric': 'የይለፍ ቃል መቀየር አልተቻለም። እባክዎ እንደገና ይሞክሩ።',
 
     // ── Shared widgets ────────────────────────────────────────────────────
     'today': 'ዛሬ',
@@ -750,6 +859,11 @@ class _AmStrings extends DubeStrings {
     'onboardingDashboardTitle': 'ሱቅዎ በአንድ እይታ',
     'onboardingDashboardBody':
         'ማን እዳ እንዳለበት ይመልከቱ፣ ድምሮችን ይከታተሉ እና ቁጥሮችዎን በሕያው ገበቶች ይመልከቱ።',
+    'onboardingPrivacyTitle': 'የእርስዎ ግላዊነት',
+    'onboardingPrivacyBody':
+        'ዱቤ የሱቅዎን፣ ደንበኞችዎን፣ ሽያጮችዎንና ክፍያዎችዎን በዚህ መሣሪያ ላይ ያከማቻል፣ መተግበሪያው ከመስመር ውጭም በፍጥነት እንዲከፈት። '
+        'የዱቤ መዝገቦችዎን ለማያያዝ እና የሽያጭና የክፍያ መልዕክቶችን ለመላክ የስልክ ቁጥርዎን እንጠቀማለን። '
+        'መረጃዎን አንሸጥም፤ በቅንብሮች ውስጥ መለያዎን መሰረዝ ይችላሉ።',
     'onboardingItemOne': 'ስኳር 1 ኪግ',
     'onboardingItemTwo': 'ዘይት 5 ሊትር',
     'onboardingItemThree': 'ሩዝ 5 ኪግ',

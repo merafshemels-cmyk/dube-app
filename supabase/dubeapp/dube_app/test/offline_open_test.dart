@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:dube_app/models/local_payment.dart';
@@ -5,6 +6,7 @@ import 'package:dube_app/models/local_transaction.dart';
 import 'package:dube_app/services/auth_service.dart';
 import 'package:dube_app/services/offline_transaction_store.dart';
 import 'package:dube_app/services/session_cache.dart';
+import 'package:dube_app/services/sync_service.dart';
 import 'package:dube_app/services/transaction_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
@@ -24,6 +26,28 @@ Future<HttpServer> startFailingServer() async {
       ..close();
   });
   return server;
+}
+
+/// A server that accepts the connection but never answers, so any network
+/// attempt would stall until a timeout fires.
+Future<HttpServer> startHangingServer() async {
+  final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+  server.listen((_) {});
+  return server;
+}
+
+class _OfflineSync extends SyncService {
+  _OfflineSync(SupabaseClient client)
+      : super(
+          client,
+          OfflineTransactionStore(path: ':memory:'),
+          connectivityStream: const Stream<bool>.empty(),
+          uploader: (_) async => <String, dynamic>{},
+          paymentUploader: (_) async => <String, dynamic>{},
+        );
+
+  @override
+  bool get isOnline => false;
 }
 
 void main() {
@@ -189,6 +213,47 @@ void main() {
       expect(payments.single.id, 'pay-local-1');
       expect(payments.single.isLocalOnly, isTrue);
       await store.close();
+    });
+
+    test('cached shop data is returned instantly when offline', () async {
+      final hanging = await startHangingServer();
+      addTearDown(() => hanging.close(force: true));
+      final offlineClient = SupabaseClient(
+        'http://127.0.0.1:${hanging.port}',
+        'anon-key',
+        authOptions: const AuthClientOptions(autoRefreshToken: false),
+      );
+
+      await SessionCache().write('dube.session.customers.shop-1', {
+        'transactions': [
+          {
+            'id': 't-cached',
+            'shop_id': 'shop-1',
+            'customer_id': null,
+            'customer_name': 'Cached Abebe',
+            'customer_phone': '251911111111',
+            'product_name': 'Sugar',
+            'quantity': 2,
+            'unit_price': 250,
+            'total_price': 500,
+            'payment_status': 'unpaid',
+            'created_at': DateTime.now().toUtc().toIso8601String(),
+          },
+        ],
+        'payments': [],
+      });
+
+      final service = TransactionService(
+        offlineClient,
+        syncService: _OfflineSync(offlineClient),
+      );
+      final sw = Stopwatch()..start();
+      final customers = await service.fetchCustomers('shop-1');
+
+      // The hanging server would take seconds to answer. Offline must not wait.
+      expect(sw.elapsedMilliseconds, lessThan(1000));
+      expect(customers, hasLength(1));
+      expect(customers.single.transactions.single.customerName, 'Cached Abebe');
     });
   });
 }

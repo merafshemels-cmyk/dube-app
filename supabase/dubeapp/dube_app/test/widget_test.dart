@@ -36,6 +36,11 @@ void main() {
     expect(find.text('Password'), findsOneWidget);
     expect(find.text('Sign in'), findsOneWidget);
     expect(find.text('Register'), findsOneWidget);
+    expect(find.text('Forgot password?'), findsOneWidget);
+    expect(
+      find.text('Use the number you registered with (09…, 07… or +251…).'),
+      findsNothing,
+    );
 
     // Shopkeeper-only: no account-type choice anywhere.
     expect(find.text('Customer'), findsNothing);
@@ -132,5 +137,26 @@ void main() {
     expect(find.text('እንኳን ደህና ተመለሱ'), findsOneWidget);
     expect(find.text('Welcome back'), findsNothing);
     expect(find.text('ግባ'), findsOneWidget);
+  });
+
+  testWidgets('forgot password opens from login with the phone prefilled',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(1000, 2200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      _wrap(LoginScreen(authService: _authService(), onAuthenticated: (_) {})),
+    );
+
+    await tester.enterText(find.byType(TextFormField).at(0), '0912345678');
+    await tester.ensureVisible(find.text('Forgot password?'));
+    await tester.tap(find.text('Forgot password?'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Reset your password'), findsOneWidget);
+    final phoneField = tester.widget<TextFormField>(
+      find.byType(TextFormField).first,
+    );
+    expect(phoneField.controller?.text, '0912345678');
   });
 }

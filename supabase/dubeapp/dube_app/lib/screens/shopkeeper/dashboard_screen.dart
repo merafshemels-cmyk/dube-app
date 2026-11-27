@@ -60,6 +60,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Timer? _refreshTimer;
   StreamSubscription<SyncEvent>? _syncSubscription;
   StreamSubscription<dynamic>? _notificationSubscription;
+  StreamSubscription<void>? _dataSubscription;
 
   String _amount(double value) =>
       _hideAmounts ? '•••••' : DubeFormat.money(value);
@@ -93,6 +94,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     _refreshTimer?.cancel();
     _syncSubscription?.cancel();
     _notificationSubscription?.cancel();
+    _dataSubscription?.cancel();
     super.dispose();
   }
 
@@ -114,6 +116,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
     _notificationSubscription =
         notifications.events.listen((_) => _load(quiet: true),
             onError: (_) {});
+    // Background refreshes swap in fresh cached data without blocking paint.
+    _dataSubscription = scope.transactionService.updates.listen((_) {
+      if (mounted) _load(quiet: true);
+    }, onError: (_) {});
   }
 
   Future<void> _load({bool quiet = false}) async {
@@ -124,11 +130,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
       });
     }
     final scope = DubeScope.of(context);
+    final service = scope.transactionService;
+
     try {
-      final customers = await scope.transactionService
-          .fetchCustomers(widget.shop.id);
-      final payments =
-          await scope.transactionService.fetchPayments(widget.shop.id);
+      final customers = await service.fetchCustomers(widget.shop.id);
+      final payments = await service.fetchPayments(widget.shop.id);
       final pending =
           await scope.syncService.pendingCount();
       if (!mounted) return;

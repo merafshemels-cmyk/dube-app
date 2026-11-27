@@ -32,31 +32,37 @@ class _CustomersScreenState extends State<CustomersScreen> {
   String _query = '';
 
   bool _initialized = false;
+  StreamSubscription<void>? _dataSubscription;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_initialized) return;
     _initialized = true;
+    _dataSubscription = DubeScope.of(context).transactionService.updates
+        .listen((_) => _load(quiet: true), onError: (_) {});
     _load();
   }
 
   @override
   void dispose() {
     _debounce?.cancel();
+    _dataSubscription?.cancel();
     _search.dispose();
     super.dispose();
   }
 
-  Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
+  Future<void> _load({bool quiet = false}) async {
+    if (!quiet && mounted) {
+      setState(() {
+        _loading = true;
+        _error = null;
+      });
+    }
+    final service = DubeScope.of(context).transactionService;
+
     try {
-      final customers = await DubeScope.of(context)
-          .transactionService
-          .fetchCustomers(widget.shop.id);
+      final customers = await service.fetchCustomers(widget.shop.id);
       if (!mounted) return;
       setState(() {
         _customers = customers;

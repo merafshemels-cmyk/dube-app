@@ -392,6 +392,48 @@ class TransactionService {
   /// after a successful login.
   final SessionCache _cache;
 
+  /// Bound on startup reads. The cached snapshot is rendered immediately, so a
+  /// slow or unreachable Supabase must never keep the app on a spinner.
+  static const Duration readTimeout = Duration(seconds: 3);
+
+  /// True once the connectivity listener has reported no internet. A null
+  /// [syncService] (e.g. in unit tests) behaves as "unknown" and still tries.
+  bool get _isOffline => syncService?.isOnline == false;
+
+  final StreamController<void> _dataUpdated = StreamController<void>.broadcast();
+
+  /// Emits whenever a background refresh replaces the cached shop snapshot.
+  /// Screens listen here to repaint without ever blocking on the network.
+  Stream<void> get updates => _dataUpdated.stream;
+
+  final Set<String> _refreshing = <String>{};
+  final Map<String, DateTime> _lastRefresh = <String, DateTime>{};
+
+  /// Minimum gap between automatic refreshes of the same shop, so a stream
+  /// notification can never trigger an endless refresh loop.
+  static const Duration refreshCooldown = Duration(seconds: 10);
+
+  void dispose() {
+    _dataUpdated.close();
+  }
+
+  String _snapshotKey(String shopId) => 'dube.session.customers.$shopId';
+
+  Future<Map<String, dynamic>?> _readSnapshot(String shopId) =>
+      _cache.read(_snapshotKey(shopId));
+
+  Future<void> _writeSnapshot(
+    String shopId, {
+    dynamic transactions,
+    dynamic payments,
+  }) async {
+    final existing = await _readSnapshot(shopId) ?? <String, dynamic>{};
+    await _cache.write(_snapshotKey(shopId), {
+      'transactions': transactions ?? existing['transactions'] ?? const [],
+      'payments': payments ?? existing['payments'] ?? const [],
+    });
+  }
+
   /// Loads the shop owned by [ownerId], if any.
   ///
   /// The app models a single shop per owner, but a legacy/merged account may
@@ -399,6 +441,22 @@ class TransactionService {
   /// deterministic (oldest shop wins) instead of `maybeSingle` throwing on
   /// multiple matches.
   Future<ShopAccount?> fetchShop(String ownerId) async {
+    // Always have the cached shop ready before touching the network.
+    final cached = await _cache.read(SessionCache.shopKey(ownerId));
+    final cachedId = cached?['id'];
+    ShopAccount? cachedShop;
+    if (cached != null && cachedId is String && cachedId.isNotEmpty) {
+      cachedShop = ShopAccount(
+        id: cachedId,
+        name: (cached['name'] as String? ?? '').trim(),
+      );
+    }
+    // Offline: return the cached shop without waiting for a connection timeout.
+    if (_isOffline) {
+      if (cachedShop != null) return cachedShop;
+      throw StateError('No cached shop and no internet connection');
+    }
+
     try {
       final row = await _client
           .from('shops')
@@ -407,7 +465,7 @@ class TransactionService {
           .order('created_at', ascending: true)
           .limit(1)
           .maybeSingle()
-          .timeout(const Duration(seconds: 8));
+          .timeout(readTimeout);
       if (row == null) return null;
       final shop = ShopAccount(
         id: row['id'] as String,
@@ -419,16 +477,9 @@ class TransactionService {
       });
       return shop;
     } catch (_) {
-      // Offline: fall back to the shop cached on the last successful load so
-      // the shopkeeper still reaches the dashboard.
-      final cached = await _cache.read(SessionCache.shopKey(ownerId));
-      final cachedId = cached?['id'];
-      if (cached != null && cachedId is String && cachedId.isNotEmpty) {
-        return ShopAccount(
-          id: cachedId,
-          name: (cached['name'] as String? ?? '').trim(),
-        );
-      }
+      // Offline or a transient failure: use the shop cached on the last
+      // successful load so the shopkeeper still reaches the dashboard.
+      if (cachedShop != null) return cachedShop;
       rethrow;
     }
   }
@@ -438,39 +489,84 @@ class TransactionService {
   /// created on this device but not yet confirmed by Supabase are included so
   /// the shop owner sees them immediately even while offline.
   Future<List<ShopCustomer>> fetchCustomers(String shopId) async {
-    // Fetch the server rows, but never let a dead connection hide the sales
-    // already recorded on this device: on failure the groups below are built
-    // from the local queue only, so the owner still sees them while offline.
+    final cached = await _readSnapshot(shopId);
+    if (cached != null) {
+      // Return the cached register immediately and refresh in the background.
+      // A dead connection can no longer hold the dashboard on a spinner.
+      _scheduleRefresh(shopId);
+      final rows = (cached['transactions'] as List?) ?? const [];
+      final paymentRows = (cached['payments'] as List?) ?? const [];
+      return _assembleCustomers(rows, paymentRows, shopId);
+    }
+
     dynamic rows = const [];
     dynamic paymentRows = const [];
-    try {
-      rows = await _client
-          .from('transactions')
-          .select('*')
-          .eq('shop_id', shopId)
-          .order('created_at', ascending: false)
-          .timeout(const Duration(seconds: 8));
-      paymentRows = await _client
-          .from('payments')
-          .select('*')
-          .eq('shop_id', shopId)
-          .order('created_at', ascending: false)
-          .timeout(const Duration(seconds: 8));
-      // Cache the last successful snapshot so the dashboard still shows the
-      // shop's customers and credits when the device is offline.
-      await _cache.write('dube.session.customers.$shopId', {
-        'transactions': rows,
-        'payments': paymentRows,
-      });
-    } catch (_) {
-      // Offline (or a transient failure): fall back to the cached snapshot plus
-      // the sales still queued on this device.
-      final cached = await _cache.read('dube.session.customers.$shopId');
-      rows = (cached?['transactions'] as List?) ?? const [];
-      paymentRows = (cached?['payments'] as List?) ?? const [];
+    if (!_isOffline) {
+      try {
+        rows = await _client
+            .from('transactions')
+            .select('*')
+            .eq('shop_id', shopId)
+            .order('created_at', ascending: false)
+            .timeout(readTimeout);
+        paymentRows = await _client
+            .from('payments')
+            .select('*')
+            .eq('shop_id', shopId)
+            .order('created_at', ascending: false)
+            .timeout(readTimeout);
+        await _writeSnapshot(
+          shopId,
+          transactions: rows,
+          payments: paymentRows,
+        );
+      } catch (_) {
+        // First launch with no cache and no connection: show queued rows only.
+      }
     }
 
     return _assembleCustomers(rows, paymentRows, shopId);
+  }
+
+  /// Refreshes the snapshot without making callers wait for it. At most one
+  /// refresh runs per shop, and notifications are rate-limited so screens can
+  /// safely reload when [updates] fires.
+  void _scheduleRefresh(String shopId) {
+    if (_isOffline || _refreshing.contains(shopId)) return;
+    final last = _lastRefresh[shopId];
+    if (last != null &&
+        DateTime.now().difference(last) < refreshCooldown) {
+      return;
+    }
+    _lastRefresh[shopId] = DateTime.now();
+    _refreshing.add(shopId);
+
+    unawaited(() async {
+      try {
+        final rows = await _client
+            .from('transactions')
+            .select('*')
+            .eq('shop_id', shopId)
+            .order('created_at', ascending: false)
+            .timeout(readTimeout);
+        final paymentRows = await _client
+            .from('payments')
+            .select('*')
+            .eq('shop_id', shopId)
+            .order('created_at', ascending: false)
+            .timeout(readTimeout);
+        await _writeSnapshot(
+          shopId,
+          transactions: rows,
+          payments: paymentRows,
+        );
+        _dataUpdated.add(null);
+      } catch (_) {
+        // Keep the last good snapshot; the next screen visit retries.
+      } finally {
+        _refreshing.remove(shopId);
+      }
+    }());
   }
 
   /// Builds a customer list from raw server (or cached) rows plus the sales
@@ -542,11 +638,42 @@ class TransactionService {
   /// Returns the last cached customer snapshot for [shopId] without hitting the
   /// network, or null when nothing is cached yet.
   Future<List<ShopCustomer>?> cachedCustomers(String shopId) async {
-    final cached = await _cache.read('dube.session.customers.$shopId');
+    final cached = await _readSnapshot(shopId);
     if (cached == null) return null;
     final rows = (cached['transactions'] as List?) ?? const [];
     final paymentRows = (cached['payments'] as List?) ?? const [];
     return _assembleCustomers(rows, paymentRows, shopId);
+  }
+
+  /// Returns the last cached payments for [shopId] without hitting the
+  /// network, or null when nothing is cached yet. Locally queued payments are
+  /// included so a sale recorded offline is visible immediately.
+  Future<List<PaymentRecord>?> cachedPayments(String shopId) async {
+    final cached = await _readSnapshot(shopId);
+    if (cached == null) return null;
+    final rows = (cached['payments'] as List?) ?? const [];
+    return _paymentRecords(rows, shopId, includeLocal: true);
+  }
+
+  /// Maps cached/server payment rows to records and, when requested, prepends
+  /// payments still queued on this device.
+  Future<List<PaymentRecord>> _paymentRecords(
+    dynamic rows,
+    String shopId, {
+    required bool includeLocal,
+  }) async {
+    final records = <PaymentRecord>[
+      for (final row in rows)
+        PaymentRecord.fromRow(row as Map<String, dynamic>),
+    ];
+    if (includeLocal) {
+      final store = offlineStore;
+      if (store != null) {
+        final localPending = await store.getUnsyncedPaymentsForShop(shopId);
+        records.addAll(localPending.map(PaymentRecord.fromLocal));
+      }
+    }
+    return records;
   }
 
   /// Loads a single customer by phone number at [shopId].
@@ -771,24 +898,29 @@ class TransactionService {
 
   /// Loads every payment recorded at [shopId] (for the shop owner).
   Future<List<PaymentRecord>> fetchPayments(String shopId) async {
-    try {
-       final rows = await _client
-           .from('payments')
-           .select('*')
-           .eq('shop_id', shopId)
-           .order('created_at', ascending: false)
-           .timeout(const Duration(seconds: 8));
-      return (rows as List)
-          .map((row) => PaymentRecord.fromRow(row as Map<String, dynamic>))
-          .toList();
-    } catch (_) {
-      // Offline: show the payments still queued on this device instead of
-      // failing the whole dashboard load.
-      final store = offlineStore;
-      if (store == null) rethrow;
-      final localPending = await store.getUnsyncedPaymentsForShop(shopId);
-      return localPending.map(PaymentRecord.fromLocal).toList();
+    final cached = await _readSnapshot(shopId);
+    if (cached != null) {
+      _scheduleRefresh(shopId);
+      final rows = (cached['payments'] as List?) ?? const [];
+      return _paymentRecords(rows, shopId, includeLocal: true);
     }
+
+    dynamic rows = const [];
+    if (!_isOffline) {
+      try {
+        rows = await _client
+            .from('payments')
+            .select('*')
+            .eq('shop_id', shopId)
+            .order('created_at', ascending: false)
+            .timeout(readTimeout);
+        await _writeSnapshot(shopId, payments: rows);
+      } catch (_) {
+        // Keep the cached snapshot; queued local payments are added below.
+      }
+    }
+
+    return _paymentRecords(rows, shopId, includeLocal: true);
   }
 
   /// Server-side customer search scoped to [shopId].

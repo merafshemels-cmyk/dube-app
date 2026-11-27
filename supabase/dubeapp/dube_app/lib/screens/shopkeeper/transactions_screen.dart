@@ -1,8 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../l10n/dube_locale.dart';
-import '../../models/local_payment.dart';
-import '../../models/local_transaction.dart';
+import '../../models/local_payment.dart' show PaymentMethod;
 import '../../scope/dube_scope.dart';
 import '../../services/transaction_service.dart';
 import '../../theme/dube_formats.dart';
@@ -28,37 +29,47 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
   String _query = '';
   List<ShopCustomer> _customers = [];
   List<PaymentRecord> _payments = [];
-  List<LocalPayment> _localPayments = [];
   bool _loading = true;
   bool _failed = false;
 
   bool _initialized = false;
+  StreamSubscription<void>? _dataSubscription;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_initialized) return;
     _initialized = true;
+    _dataSubscription = DubeScope.of(context).transactionService.updates
+        .listen((_) => _reload(quiet: true), onError: (_) {});
     _reload();
   }
 
-  Future<void> _reload() async {
-    setState(() {
-      _loading = true;
-      _failed = false;
-    });
+  @override
+  void dispose() {
+    _dataSubscription?.cancel();
+    _search.dispose();
+    super.dispose();
+  }
+
+  Future<void> _reload({bool quiet = false}) async {
+    if (!quiet && mounted) {
+      setState(() {
+        _loading = true;
+        _failed = false;
+      });
+    }
     final scope = DubeScope.of(context);
+
     try {
       final results = await Future.wait([
         scope.transactionService.fetchCustomers(widget.shop.id),
         scope.transactionService.fetchPayments(widget.shop.id),
-        scope.offlineStore.getUnsyncedPaymentsForShop(widget.shop.id),
       ]);
       if (!mounted) return;
       setState(() {
         _customers = results[0] as List<ShopCustomer>;
         _payments = results[1] as List<PaymentRecord>;
-        _localPayments = results[2] as List<LocalPayment>;
         _loading = false;
       });
     } catch (_) {
@@ -74,7 +85,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       _customers.expand((c) => c.transactions).toList();
 
   int get _creditCount => _transactions.length;
-  int get _paymentCount => _payments.length + _localPayments.length;
+  int get _paymentCount => _payments.length;
 
   bool get _filtering => _query.trim().isNotEmpty;
   String get _q => _query.trim().toLowerCase();
@@ -92,24 +103,14 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     return list;
   }
 
-  List<Object> get _visiblePayments {
-    final all = <Object>[
-      ..._payments,
-      ..._localPayments,
-    ];
+  List<PaymentRecord> get _visiblePayments {
+    final all = List<PaymentRecord>.from(_payments);
     if (_filtering) {
-      all.removeWhere((p) {
-        final name = p is PaymentRecord
-            ? p.customerName
-            : (p as LocalPayment).customerName;
-        return !name.toLowerCase().contains(_q);
-      });
+      all.removeWhere(
+        (p) => !p.customerName.toLowerCase().contains(_q),
+      );
     }
-    all.sort((a, b) {
-      final ta = a is PaymentRecord ? a.createdAt : (a as LocalPayment).createdAt;
-      final tb = b is PaymentRecord ? b.createdAt : (b as LocalPayment).createdAt;
-      return tb.compareTo(ta);
-    });
+    all.sort((a, b) => b.createdAt.compareTo(a.createdAt));
     return all;
   }
 
@@ -153,7 +154,10 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     );
   }
 
-  Widget _buildList(List<TransactionRecord> credits, List<Object> payments) {
+  Widget _buildList(
+    List<TransactionRecord> credits,
+    List<PaymentRecord> payments,
+  ) {
     final s = DubeLocaleScope.stringsOf(context);
     if (_loading) return const TransactionListSkeleton();
     if (_failed) {
@@ -442,27 +446,17 @@ class _CreditRow extends StatelessWidget {
 class _PaymentRow extends StatelessWidget {
   const _PaymentRow({required this.entry});
 
-  final Object entry;
+  final PaymentRecord entry;
 
-  String get _name => entry is PaymentRecord
-      ? (entry as PaymentRecord).customerName
-      : (entry as LocalPayment).customerName;
+  String get _name => entry.customerName;
 
-  double get _amount => entry is PaymentRecord
-      ? (entry as PaymentRecord).amount
-      : (entry as LocalPayment).amount;
+  double get _amount => entry.amount;
 
-  DateTime get _when => entry is PaymentRecord
-      ? (entry as PaymentRecord).createdAt
-      : (entry as LocalPayment).createdAt;
+  DateTime get _when => entry.createdAt;
 
-  bool get _isLocal => entry is PaymentRecord
-      ? (entry as PaymentRecord).isLocalOnly
-      : (entry as LocalPayment).syncStatus != SyncStatus.synced;
+  bool get _isLocal => entry.isLocalOnly;
 
-  PaymentMethod get _method => entry is PaymentRecord
-      ? (entry as PaymentRecord).paymentMethod
-      : (entry as LocalPayment).paymentMethod;
+  PaymentMethod get _method => entry.paymentMethod;
 
   @override
   Widget build(BuildContext context) {

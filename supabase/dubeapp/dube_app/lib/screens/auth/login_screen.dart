@@ -8,6 +8,7 @@ import '../../services/auth_service.dart';
 import '../../theme/dube_theme.dart';
 import '../../widgets/dube_language_toggle.dart';
 import '../../widgets/dube_widgets.dart';
+import 'forgot_password_screen.dart';
 import 'register_screen.dart';
 
 /// Shopkeeper sign-in screen: phone number + six-digit password.
@@ -101,6 +102,17 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
+  void _openForgotPassword() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ForgotPasswordScreen(
+          authService: widget.authService,
+          initialPhone: _identifier.text.trim(),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = DubeLocaleScope.stringsOf(context);
@@ -135,13 +147,6 @@ class _LoginScreenState extends State<LoginScreen> {
                       keyboardType: TextInputType.phone,
                       validator: (value) => _validateIdentifier(value, s),
                     ),
-                    const SizedBox(height: DubeSpace.s8),
-                    Text(
-                      s.loginPhoneHelp,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: DubeColors.inkSoft,
-                          ),
-                    ),
                     const SizedBox(height: DubeSpace.s16),
                     DubeTextField(
                       controller: _password,
@@ -155,6 +160,14 @@ class _LoginScreenState extends State<LoginScreen> {
                         LengthLimitingTextInputFormatter(6),
                       ],
                       validator: (value) => _validatePassword(value, s),
+                    ),
+                    const SizedBox(height: DubeSpace.s4),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(
+                        onPressed: _openForgotPassword,
+                        child: Text(s.forgotPassword),
+                      ),
                     ),
                     if (_error != null) ...[
                       const SizedBox(height: DubeSpace.s16),
