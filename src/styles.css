@@ -3787,3 +3787,159 @@ label.dube-search .dube-search-input {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ── Phone arrangement: customers list and credit form ───────────────────── */
+@media (max-width: 767px) {
+  /* Dialogs become full-screen routes on phones, matching Flutter. */
+  .dube-modal-layer {
+    padding: 0;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .dube-modal-layer > .dube-form-screen,
+  .dube-modal-layer > .dube-detail,
+  .dube-modal-layer > .dube-receipt,
+  .dube-modal-layer > .dube-notifications {
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: 0;
+    padding: 16px 14px calc(18px + env(safe-area-inset-bottom));
+    border-radius: 0;
+  }
+
+  /* Success stays a centred dialog rather than a full-screen route. */
+  .dube-modal-layer > .dube-success-screen {
+    min-height: 0;
+    margin: auto;
+    padding: 28px 22px;
+    border-radius: 20px;
+  }
+
+  /* 16px prevents iOS Safari from zooming when a field is focused. */
+  .dube-input,
+  .dube-textarea,
+  .dube-search-input,
+  label.dube-search .dube-search-input,
+  .dube-form-screen .dube-field > input {
+    font-size: 16px;
+  }
+
+  .dube-form-screen .dube-field-label {
+    font-size: 14px;
+  }
+
+  .dube-form-screen .dube-field {
+    gap: 5px;
+  }
+
+  .dube-form-grid {
+    gap: 12px;
+  }
+
+  .dube-form-header,
+  .dube-view-header {
+    margin-bottom: 12px;
+  }
+
+  .dube-form-header h1,
+  .dube-view-header h1 {
+    font-size: 22px;
+  }
+
+  .dube-form-header .dube-icon-button {
+    width: 44px;
+    height: 44px;
+    flex-basis: 44px;
+  }
+
+  .dube-total-card {
+    margin: 12px 0;
+    padding: 14px 16px;
+  }
+
+  .dube-total-value {
+    font-size: 28px;
+  }
+
+  /* Keep the submit button in reach while the form scrolls. */
+  .dube-form-screen .dube-form-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    width: auto;
+    margin: 14px -14px 0;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--outline);
+    background: var(--canvas);
+  }
+
+  /* Customer name and phone get a full line; status moves beneath them. */
+  .dube-customer-row {
+    display: grid;
+    grid-template-columns: 46px minmax(0, 1fr);
+    grid-template-areas:
+      "avatar main"
+      "side side";
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 8px;
+    padding: 12px;
+  }
+
+  .dube-customer-row > .dube-avatar {
+    grid-area: avatar;
+  }
+
+  .dube-customer-row .dube-customer-main {
+    grid-area: main;
+  }
+
+  .dube-customer-row .dube-customer-side {
+    grid-area: side;
+    align-items: center;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+
+  .dube-customer-row .dube-customer-chevron {
+    display: none;
+  }
+
+  .dube-customer-name {
+    font-size: 15px;
+  }
+
+  .dube-customer-meta {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 420px) {
+  /* Title on its own line, then the pending pill and the action button. */
+  .dube-view-header--customers {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "title title"
+      "pending action";
+    align-items: center;
+    column-gap: 10px;
+    row-gap: 10px;
+  }
+
+  .dube-view-header--customers .dube-title-group {
+    grid-area: title;
+  }
+
+  .dube-view-header--customers .dube-pending-summary {
+    grid-area: pending;
+    justify-self: start;
+  }
+
+  .dube-view-header--customers .dube-fab {
+    grid-area: action;
+    justify-self: end;
+  }
+}

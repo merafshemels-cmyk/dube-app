@@ -57,7 +57,7 @@ export function CustomersView({
 
   return (
     <section className="dube-view" aria-label={tr(lang, 'customersTitle')}>
-      <header className="dube-view-header">
+      <header className="dube-view-header dube-view-header--customers">
         <div className="dube-title-group">
           <h1>{tr(lang, 'customersTitle')}</h1>
           <p className="dube-view-subtitle">{shop.shop_name}</p>
