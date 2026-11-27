@@ -4256,3 +4256,24 @@ label.dube-search .dube-search-input {
   }
 }
 
+/* Keep the two-way language switch compact in the intro and auth headers. */
+.onboarding-top-actions,
+.auth-hero-top,
+.register-app-bar {
+  flex-wrap: wrap;
+}
+
+.onboarding-top .dube-language-toggle,
+.auth-hero-top .dube-language-toggle,
+.register-app-bar .dube-language-toggle {
+  padding: 2px;
+}
+
+.onboarding-top .dube-language-segment,
+.auth-hero-top .dube-language-segment,
+.register-app-bar .dube-language-segment {
+  min-height: 28px;
+  padding: 4px 8px;
+  font-size: 12px;
+}
+

@@ -3,7 +3,7 @@ import type { DubeLang } from '../lib/dubeStrings';
 import { dubeStrings } from '../lib/dubeStrings';
 import { isValidPhone, toE164 } from '../lib/phone';
 import { supabase } from '../lib/supabase';
-import { DubeLanguageMenu } from './DubeLanguageMenu';
+import { DubeLanguageToggle } from './DubeLanguageToggle';
 import { DubeLogo } from './DubeLogo';
 
 type Props = {
@@ -104,7 +104,7 @@ export function Login({ lang, onLangChange, onSignedIn }: Props) {
       {mode === 'signIn' && (
         <header className="auth-hero">
           <div className="auth-hero-top">
-            <DubeLanguageMenu lang={lang} onChange={onLangChange} dark />
+            <DubeLanguageToggle lang={lang} onChange={onLangChange} dark />
           </div>
           <DubeLogo dark size={44} />
           <p>{copy.loginTagline}</p>
@@ -177,7 +177,7 @@ export function Login({ lang, onLangChange, onSignedIn }: Props) {
                 ← {copy.onboardingBack}
               </button>
               <strong>{copy.registerTitle}</strong>
-              <DubeLanguageMenu lang={lang} onChange={onLangChange} />
+              <DubeLanguageToggle lang={lang} onChange={onLangChange} />
             </div>
             <div className="register-intro">
               <div className="register-badge">S</div>

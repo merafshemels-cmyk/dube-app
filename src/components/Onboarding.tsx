@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useLottie } from 'lottie-react';
 import type { DubeLang } from '../lib/dubeStrings';
 import { dubeStrings, onboardingCopy } from '../lib/dubeStrings';
-import { DubeLanguageMenu } from './DubeLanguageMenu';
+import { DubeLanguageToggle } from './DubeLanguageToggle';
 import { DubeLogo } from './DubeLogo';
 
 type Props = {
@@ -195,7 +195,7 @@ export function Onboarding({ lang, onLangChange, onFinished }: Props) {
       <div className="onboarding-top">
         <DubeLogo dark size={30} />
         <div className="onboarding-top-actions">
-          <DubeLanguageMenu lang={lang} onChange={onLangChange} dark />
+          <DubeLanguageToggle lang={lang} onChange={onLangChange} dark />
           {page < 3 && (
             <button type="button" className="skip-button" onClick={finish}>
               {copy.onboardingSkip}
