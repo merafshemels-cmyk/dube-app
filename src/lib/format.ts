@@ -1,19 +1,23 @@
-const naira = new Intl.NumberFormat('en-ET', {
-  minimumFractionDigits: 0,
-  maximumFractionDigits: 2,
-});
+/**
+ * Public display helpers for the React app. The implementations mirror the
+ * Flutter `DubeFormat` / `EthiopianDate` helpers so the two apps render the
+ * same amounts and dates.
+ */
+export {
+  money,
+  plainMoney,
+  number,
+  dollarMoney,
+  ethiopianDate,
+  timeLabel,
+  dateTime,
+  isPendingSync,
+  smsEstimate,
+} from './dubeFormats';
 
-export function money(value: number): string {
-  return `ETB ${naira.format(Number.isFinite(value) ? value : 0)}`;
-}
+import { ethiopianDate } from './dubeFormats';
 
 export function dateLabel(value: string | null): string {
   if (!value) return '—';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '—';
-  return new Intl.DateTimeFormat('en-ET', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  }).format(date);
+  return ethiopianDate(value);
 }

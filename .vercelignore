@@ -1,0 +1,9 @@
+node_modules
+dist
+supabase
+supabase.zip
+*.zip
+*.apk
+*.aab
+*.log
+.DS_Store

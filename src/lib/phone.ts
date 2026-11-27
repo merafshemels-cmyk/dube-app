@@ -21,7 +21,20 @@ export function toE164(phone: string): string {
   return normalized ? `+${normalized}` : '';
 }
 
+/**
+ * Mirrors `DubeFormat.phone`: `+251 91 234 5678` for Ethiopian numbers, with
+ * the local `09…`/`9…` forms normalized first.
+ */
 export function formatPhoneForDisplay(phone: string): string {
-  const digits = phone.replace(nonDigits, '');
-  return digits ? `+${digits}` : phone;
+  const normalized = normalizePhone(phone);
+  if (!normalized) return '';
+  if (normalized.startsWith('251') && normalized.length >= 12) {
+    const body = normalized.slice(3);
+    const chunks: string[] = [];
+    for (let i = 0; i < body.length; i += 3) {
+      chunks.push(body.slice(i, i + 3));
+    }
+    return `+251 ${chunks.join(' ')}`;
+  }
+  return `+${normalized}`;
 }
