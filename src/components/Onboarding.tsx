@@ -253,7 +253,7 @@ export function Onboarding({ lang, onLangChange, onFinished }: Props) {
                 </div>
                 <div className="dashboard-metric metric-customers slide-detail stagger-1">
                   <AnimatedMoney to={24} delay={340} reduced={reduced} />
-                  <span>Customers owe</span>
+                  <span>{copy.customersOwing}</span>
                 </div>
                 <div className="dashboard-metric metric-payments slide-detail stagger-2">
                   <AnimatedMoney to={8600} delay={480} reduced={reduced} />
