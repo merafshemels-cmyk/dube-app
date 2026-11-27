@@ -11,6 +11,7 @@ node_modules/
 
 # Generated build output
 build/
+dist/
 **/Flutter/ephemeral/
 *.apk
 
@@ -27,3 +28,7 @@ Thumbs.db
 opencode.json
 ui-ux-pro-max-skill/
 supabase.zip
+
+.vercel
+.env*
+!.env.example
