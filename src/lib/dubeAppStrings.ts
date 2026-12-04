@@ -33,9 +33,6 @@ export const appStrings: Record<DubeLang, Record<string, string>> = {
     other: 'Other',
     loadingShop: 'Loading your shop…',
     couldntLoadShop: "We couldn't load your shop.",
-    noShopYet: 'No shop yet',
-    noShopMessage:
-      "We couldn't find a shop linked to your account. Please contact support.",
     navHome: 'Home',
     navCustomers: 'Customers',
     navTransactions: 'Transactions',
@@ -274,9 +271,6 @@ export const appStrings: Record<DubeLang, Record<string, string>> = {
     other: 'ሌላ',
     loadingShop: 'ሱቅዎን በመጫን ላይ…',
     couldntLoadShop: 'ሱቅዎን መጫን አልተቻለም።',
-    noShopYet: 'እስካሁን ሱቅ የለም',
-    noShopMessage:
-      'ከመለያዎ ጋር የተያያዘ ሱቅ ማግኘት አልተቻለም። እባክዎ ድጋፍ ያግኙ።',
     navHome: 'መነሻ',
     navCustomers: 'ደንበኞች',
     navTransactions: 'ግብይቶች',

@@ -51,7 +51,6 @@ export function ShopkeeperShell({
   const [loadingShop, setLoadingShop] = useState(true);
   const [loadingData, setLoadingData] = useState(true);
   const [shopError, setShopError] = useState('');
-  const [noShop, setNoShop] = useState(false);
   const [dataError, setDataError] = useState('');
   const [tab, setTab] = useState<Tab>('home');
   const [modal, setModal] = useState<Modal>(null);
@@ -61,17 +60,11 @@ export function ShopkeeperShell({
   const loadShop = useCallback(async () => {
     setLoadingShop(true);
     setShopError('');
-    setNoShop(false);
     try {
       const found = await fetchShop(user.id);
       setShop(found);
     } catch (caught) {
-      if (caught instanceof Error && caught.message === 'NO_SHOP') {
-        setNoShop(true);
-        setShop(null);
-      } else {
-        setShopError(caught instanceof Error ? caught.message : String(caught));
-      }
+      setShopError(caught instanceof Error ? caught.message : String(caught));
     } finally {
       setLoadingShop(false);
     }
@@ -233,15 +226,6 @@ export function ShopkeeperShell({
             <div className="dube-skeleton dube-skeleton-hero" />
             <div className="dube-skeleton dube-skeleton-card" />
             <p>{tr(lang, 'loadingShop')}</p>
-          </div>
-        ) : noShop ? (
-          <div className="dube-empty-state dube-no-shop">
-            <span className="dube-no-shop-icon" aria-hidden="true">⌂</span>
-            <h1>{tr(lang, 'noShopYet')}</h1>
-            <p>{tr(lang, 'noShopMessage')}</p>
-            <button type="button" onClick={() => void loadShop()}>
-              {tr(lang, 'tryAgain')}
-            </button>
           </div>
         ) : shopError ? (
           <div className="dube-error-card" role="alert">
