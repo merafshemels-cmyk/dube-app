@@ -4,7 +4,7 @@ import { ONBOARDING_KEY, type DubeLang } from '../lib/dubeStrings';
 import { tr } from '../lib/dubeAppStrings';
 import { money } from '../lib/dubeFormats';
 import type { Customer, Ledger, Payment, Sale, Shop } from '../lib/dubeData';
-import { computeMetrics, fetchLedger, fetchShop, groupCustomers } from '../lib/dubeData';
+import { computeMetrics, createShop, fetchLedger, fetchShop, groupCustomers } from '../lib/dubeData';
 import { DubeLogo } from './DubeLogo';
 import { ShopDashboard } from './ShopDashboard';
 import { CustomersView } from './CustomersView';
@@ -51,6 +51,8 @@ export function ShopkeeperShell({
   const [loadingShop, setLoadingShop] = useState(true);
   const [loadingData, setLoadingData] = useState(true);
   const [shopError, setShopError] = useState('');
+  const [noShop, setNoShop] = useState(false);
+  const [creatingShop, setCreatingShop] = useState(false);
   const [dataError, setDataError] = useState('');
   const [tab, setTab] = useState<Tab>('home');
   const [modal, setModal] = useState<Modal>(null);
@@ -60,15 +62,35 @@ export function ShopkeeperShell({
   const loadShop = useCallback(async () => {
     setLoadingShop(true);
     setShopError('');
+    setNoShop(false);
     try {
       const found = await fetchShop(user.id);
       setShop(found);
     } catch (caught) {
-      setShopError(caught instanceof Error ? caught.message : String(caught));
+      if (caught instanceof Error && caught.message === 'NO_SHOP') {
+        setNoShop(true);
+        setShop(null);
+      } else {
+        setShopError(caught instanceof Error ? caught.message : String(caught));
+      }
     } finally {
       setLoadingShop(false);
     }
   }, [user.id]);
+
+  const handleCreateShop = useCallback(async () => {
+    setCreatingShop(true);
+    setShopError('');
+    try {
+      const created = await createShop();
+      setNoShop(false);
+      setShop(created);
+    } catch (caught) {
+      setShopError(caught instanceof Error ? caught.message : String(caught));
+    } finally {
+      setCreatingShop(false);
+    }
+  }, []);
 
   const loadLedger = useCallback(async (shopId: string): Promise<Ledger | null> => {
     setLoadingData(true);
@@ -226,6 +248,19 @@ export function ShopkeeperShell({
             <div className="dube-skeleton dube-skeleton-hero" />
             <div className="dube-skeleton dube-skeleton-card" />
             <p>{tr(lang, 'loadingShop')}</p>
+          </div>
+        ) : noShop ? (
+          <div className="dube-empty-state dube-no-shop">
+            <span className="dube-no-shop-icon" aria-hidden="true">⌂</span>
+            <h1>{tr(lang, 'setupShopTitle')}</h1>
+            <p>{tr(lang, 'setupShopBody')}</p>
+            <button
+              type="button"
+              onClick={() => void handleCreateShop()}
+              disabled={creatingShop}
+            >
+              {creatingShop ? tr(lang, 'creatingShop') : tr(lang, 'createShop')}
+            </button>
           </div>
         ) : shopError ? (
           <div className="dube-error-card" role="alert">

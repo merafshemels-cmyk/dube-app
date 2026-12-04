@@ -86,13 +86,15 @@ export async function fetchShop(ownerId: string): Promise<Shop> {
     .limit(1)
     .maybeSingle();
   if (error) throw error;
-  if (data) return data as Shop;
+  if (!data) throw new Error('NO_SHOP');
+  return data as Shop;
+}
 
-  // Every account gets a shop on first use, so the dashboard never dead-ends
-  // on a "no shop" screen. The RPC is idempotent and safe to call repeatedly.
-  const ensured = await supabase.rpc('ensure_shop');
-  if (ensured.error) throw ensured.error;
-  const created = Array.isArray(ensured.data) ? ensured.data[0] : ensured.data;
+/** Creates the signed-in account's shop. Only runs when the user asks for it. */
+export async function createShop(): Promise<Shop> {
+  const { data, error } = await supabase.rpc('ensure_shop');
+  if (error) throw error;
+  const created = Array.isArray(data) ? data[0] : data;
   if (!created) throw new Error('SHOP_SETUP_FAILED');
   return { id: created.id, shop_name: created.shop_name } as Shop;
 }
