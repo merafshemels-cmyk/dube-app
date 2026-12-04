@@ -6,6 +6,7 @@ import { money } from '../lib/dubeFormats';
 import type { Customer, Ledger, Payment, Sale, Shop } from '../lib/dubeData';
 import { computeMetrics, createShop, fetchLedger, fetchShop, groupCustomers } from '../lib/dubeData';
 import { DubeLogo } from './DubeLogo';
+import { Onboarding } from './Onboarding';
 import { ShopDashboard } from './ShopDashboard';
 import { CustomersView } from './CustomersView';
 import { TransactionsView } from './TransactionsView';
@@ -52,7 +53,6 @@ export function ShopkeeperShell({
   const [loadingData, setLoadingData] = useState(true);
   const [shopError, setShopError] = useState('');
   const [noShop, setNoShop] = useState(false);
-  const [creatingShop, setCreatingShop] = useState(false);
   const [dataError, setDataError] = useState('');
   const [tab, setTab] = useState<Tab>('home');
   const [modal, setModal] = useState<Modal>(null);
@@ -79,7 +79,6 @@ export function ShopkeeperShell({
   }, [user.id]);
 
   const handleCreateShop = useCallback(async () => {
-    setCreatingShop(true);
     setShopError('');
     try {
       const created = await createShop();
@@ -87,8 +86,6 @@ export function ShopkeeperShell({
       setShop(created);
     } catch (caught) {
       setShopError(caught instanceof Error ? caught.message : String(caught));
-    } finally {
-      setCreatingShop(false);
     }
   }, []);
 
@@ -216,6 +213,17 @@ export function ShopkeeperShell({
     );
   }
 
+  // No shop yet: show the welcome tour instead of an empty/error screen.
+  if (noShop) {
+    return (
+      <Onboarding
+        lang={lang}
+        onLangChange={onLangChange}
+        onFinished={() => void handleCreateShop()}
+      />
+    );
+  }
+
   return (
     <div className="dube-shell">
       {shop && (
@@ -248,19 +256,6 @@ export function ShopkeeperShell({
             <div className="dube-skeleton dube-skeleton-hero" />
             <div className="dube-skeleton dube-skeleton-card" />
             <p>{tr(lang, 'loadingShop')}</p>
-          </div>
-        ) : noShop ? (
-          <div className="dube-empty-state dube-no-shop">
-            <span className="dube-no-shop-icon" aria-hidden="true">⌂</span>
-            <h1>{tr(lang, 'setupShopTitle')}</h1>
-            <p>{tr(lang, 'setupShopBody')}</p>
-            <button
-              type="button"
-              onClick={() => void handleCreateShop()}
-              disabled={creatingShop}
-            >
-              {creatingShop ? tr(lang, 'creatingShop') : tr(lang, 'createShop')}
-            </button>
           </div>
         ) : shopError ? (
           <div className="dube-error-card" role="alert">
