@@ -1023,7 +1023,7 @@ tbody tr:last-child td {
   font-size: clamp(13px, 4.5cqw, 20px);
   font-weight: 800;
   line-height: 1.15;
-  text-align: center;
+  text-align: left;
   box-shadow: 0 8px 20px rgba(1, 10, 30, 0.24);
 }
 
@@ -1042,7 +1042,8 @@ tbody tr:last-child td {
   background: #fff;
   color: #042445;
   font-size: clamp(13px, 4.1cqw, 19px);
-  font-weight: 700;
+  font-weight: 800;
+  text-align: left;
   box-shadow: 0 10px 24px rgba(1, 12, 36, 0.18);
 }
 
@@ -1079,7 +1080,8 @@ tbody tr:last-child td {
   background: #e8eff7;
   color: #042445;
   font-size: clamp(13px, 4cqw, 19px);
-  font-weight: 700;
+  font-weight: 800;
+  text-align: left;
   box-shadow: 0 8px 20px rgba(1, 12, 36, 0.12);
 }
 
@@ -1107,6 +1109,7 @@ tbody tr:last-child td {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  text-align: left;
 }
 
 .dashboard-metric.metric-credit { top: 21%; }
@@ -1132,8 +1135,10 @@ tbody tr:last-child td {
 }
 
 .onboarding-copy {
+  width: 100%;
   margin-top: -40px;
   padding: 0 22px 8px;
+  text-align: left;
 }
 
 .onboarding-copy.with-privacy {
@@ -1147,6 +1152,7 @@ tbody tr:last-child td {
   font-weight: 800;
   line-height: 1.1;
   letter-spacing: -0.01em;
+  text-align: left;
 }
 
 .onboarding-copy.welcome h1 {
@@ -1157,8 +1163,9 @@ tbody tr:last-child td {
   margin: 0;
   color: rgba(255, 255, 255, 0.96);
   font-size: clamp(16px, 4.3vw, 21px);
-  font-weight: 700;
+  font-weight: 800;
   line-height: 1.4;
+  text-align: left;
 }
 
 .privacy-note {
@@ -1180,7 +1187,7 @@ tbody tr:last-child td {
 .privacy-note span {
   color: #d3e0f2;
   font-size: clamp(13px, 3.6vw, 16px);
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.5;
 }
 
