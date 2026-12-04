@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLottie } from 'lottie-react';
 import type { DubeLang } from '../lib/dubeStrings';
 import { dubeStrings, onboardingCopy } from '../lib/dubeStrings';
@@ -157,9 +157,13 @@ function OnboardingLottie({ src, page, reduced }: OnboardingLottieProps) {
 export function Onboarding({ lang, onLangChange, onFinished }: Props) {
   const copy = dubeStrings[lang];
   const text = onboardingCopy[lang];
+  const scrollHint = lang === 'am' ? 'ለመቀጠል ይሸብልሉ' : 'Scroll to continue';
   const [page, setPage] = useState(0);
+  const [visited, setVisited] = useState<number[]>([0]);
   const [data, setData] = useState<object[]>([]);
   const reduced = useReducedMotion();
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const slideRefs = useRef<Array<HTMLElement | null>>([]);
 
   useEffect(() => {
     let active = true;
@@ -176,17 +180,41 @@ export function Onboarding({ lang, onLangChange, onFinished }: Props) {
     };
   }, []);
 
+  // Follow the scroll position so the illustration and progress dots stay in sync.
+  useEffect(() => {
+    const root = scrollerRef.current;
+    if (!root) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const index = Number((entry.target as HTMLElement).dataset.index);
+          if (Number.isNaN(index)) continue;
+          setPage(index);
+          // Keep a slide's figures mounted once seen so their count-up only
+          // plays when it first scrolls into view.
+          setVisited((seen) => (seen.includes(index) ? seen : [...seen, index]));
+        }
+      },
+      { root, rootMargin: '-45% 0px -45% 0px', threshold: 0 },
+    );
+    for (const slide of slideRefs.current) {
+      if (slide) observer.observe(slide);
+    }
+    return () => observer.disconnect();
+  }, []);
+
   function finish() {
     localStorage.setItem('dube_onboarding_completed_v1', 'true');
     onFinished();
   }
 
-  function next() {
-    if (page >= 3) {
-      finish();
-    } else {
-      setPage((value) => value + 1);
-    }
+  function goTo(index: number) {
+    slideRefs.current[index]?.scrollIntoView({
+      behavior: reduced ? 'auto' : 'smooth',
+      block: 'start',
+    });
+    setPage(index);
   }
 
   return (
@@ -204,95 +232,138 @@ export function Onboarding({ lang, onLangChange, onFinished }: Props) {
         </div>
       </div>
 
-      <div className="onboarding-stage" key={page}>
-        <div className="onboarding-art">
-          <div className="onboarding-scene">
-            {data[page] && (
-              <OnboardingLottie key={page} src={data[page]} page={page} reduced={reduced} />
-            )}
-            {page === 0 && (
-              <div className="onboarding-pop-cards">
-                <span className="pop-card blue slide-detail stagger-0">{copy.creditSales}</span>
-                <span className="pop-card green slide-detail stagger-1">{copy.paymentsReceived}</span>
-                <span className="pop-card orange slide-detail stagger-2">{copy.reportsTitle}</span>
-              </div>
-            )}
-            {page === 1 && (
-              <div className="credit-slip">
-                <div className="slide-detail stagger-0">
-                  <span>{copy.onboardingItemOne}</span>
-                  <AnimatedMoney to={350} delay={140} reduced={reduced} />
+      <div className="onboarding-scroll" ref={scrollerRef}>
+        <div className="onboarding-slides">
+          {animations.map((name, index) => {
+            const seen = visited.includes(index);
+            return (
+              <section
+                key={name}
+                className={`onboarding-slide ${index === page ? 'is-active' : ''}`}
+                data-index={index}
+                ref={(node) => {
+                  slideRefs.current[index] = node;
+                }}
+              >
+                <div className="onboarding-stage">
+                  <div className="onboarding-art">
+                    <div className="onboarding-scene">
+                      {data[index] && index === page && (
+                        <OnboardingLottie
+                          key={index}
+                          src={data[index]}
+                          page={index}
+                          reduced={reduced}
+                        />
+                      )}
+                      {seen && index === 0 && (
+                        <div className="onboarding-pop-cards">
+                          <span className="pop-card blue slide-detail stagger-0">
+                            {copy.creditSales}
+                          </span>
+                          <span className="pop-card green slide-detail stagger-1">
+                            {copy.paymentsReceived}
+                          </span>
+                          <span className="pop-card orange slide-detail stagger-2">
+                            {copy.reportsTitle}
+                          </span>
+                        </div>
+                      )}
+                      {seen && index === 1 && (
+                        <div className="credit-slip">
+                          <div className="slide-detail stagger-0">
+                            <span>{copy.onboardingItemOne}</span>
+                            <AnimatedMoney to={350} delay={140} reduced={reduced} />
+                          </div>
+                          <div className="slide-detail stagger-1">
+                            <span>{copy.onboardingItemTwo}</span>
+                            <AnimatedMoney to={550} delay={280} reduced={reduced} />
+                          </div>
+                          <div className="credit-slip-total slide-detail stagger-2">
+                            <span>{copy.totalPrice}</span>
+                            <AnimatedMoney to={1400} delay={420} reduced={reduced} />
+                          </div>
+                        </div>
+                      )}
+                      {seen && index === 2 && (
+                        <div className="payment-notice">
+                          <div className="slide-detail stagger-0">
+                            <span>{copy.outstandingBalance}</span>
+                            <AnimatedMoney to={2400} delay={140} reduced={reduced} />
+                          </div>
+                          <div className="payment-notice-after slide-detail stagger-1">
+                            <span>{copy.onboardingAfterLabel}</span>
+                            <AnimatedMoney from={2400} to={400} delay={280} reduced={reduced} />
+                          </div>
+                        </div>
+                      )}
+                      {seen && index === 3 && (
+                        <div className="dashboard-metrics">
+                          <div className="dashboard-metric metric-credit slide-detail stagger-0">
+                            <AnimatedMoney to={12800} delay={200} reduced={reduced} />
+                            <span>{copy.creditSales}</span>
+                          </div>
+                          <div className="dashboard-metric metric-customers slide-detail stagger-1">
+                            <AnimatedMoney to={24} delay={340} reduced={reduced} />
+                            <span>{copy.customersOwing}</span>
+                          </div>
+                          <div className="dashboard-metric metric-payments slide-detail stagger-2">
+                            <AnimatedMoney to={8600} delay={480} reduced={reduced} />
+                            <span>{copy.paymentsReceived}</span>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+    
+                  <div
+                    className={`onboarding-copy ${index === 0 ? 'welcome' : ''} ${
+                      index === 3 ? 'with-privacy' : ''
+                    }`}
+                  >
+                    <h1>{text.titles[index]}</h1>
+                    <p>{text.bodies[index]}</p>
+                    {index === 3 && (
+                      <div className="privacy-note">
+                        <strong>{copy.onboardingPrivacyTitle}</strong>
+                        <span>{copy.onboardingPrivacyBody}</span>
+                      </div>
+                    )}
+                  </div>
+    
+                  {index === 0 && (
+                    <div className="onboarding-scroll-hint" aria-hidden="true">
+                      <span className="onboarding-scroll-hint-chevron">↓</span>
+                      <span>{scrollHint}</span>
+                    </div>
+                  )}
                 </div>
-                <div className="slide-detail stagger-1">
-                  <span>{copy.onboardingItemTwo}</span>
-                  <AnimatedMoney to={550} delay={280} reduced={reduced} />
-                </div>
-                <div className="credit-slip-total slide-detail stagger-2">
-                  <span>{copy.totalPrice}</span>
-                  <AnimatedMoney to={1400} delay={420} reduced={reduced} />
-                </div>
-              </div>
-            )}
-            {page === 2 && (
-              <div className="payment-notice">
-                <div className="slide-detail stagger-0">
-                  <span>{copy.outstandingBalance}</span>
-                  <AnimatedMoney to={2400} delay={140} reduced={reduced} />
-                </div>
-                <div className="payment-notice-after slide-detail stagger-1">
-                  <span>{copy.onboardingAfterLabel}</span>
-                  <AnimatedMoney from={2400} to={400} delay={280} reduced={reduced} />
-                </div>
-              </div>
-            )}
-            {page === 3 && (
-              <div className="dashboard-metrics">
-                <div className="dashboard-metric metric-credit slide-detail stagger-0">
-                  <AnimatedMoney to={12800} delay={200} reduced={reduced} />
-                  <span>{copy.creditSales}</span>
-                </div>
-                <div className="dashboard-metric metric-customers slide-detail stagger-1">
-                  <AnimatedMoney to={24} delay={340} reduced={reduced} />
-                  <span>{copy.customersOwing}</span>
-                </div>
-                <div className="dashboard-metric metric-payments slide-detail stagger-2">
-                  <AnimatedMoney to={8600} delay={480} reduced={reduced} />
-                  <span>{copy.paymentsReceived}</span>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-
-        <div className={`onboarding-copy ${page === 0 ? 'welcome' : ''} ${page === 3 ? 'with-privacy' : ''}`}>
-          <h1>{text.titles[page]}</h1>
-          <p>{text.bodies[page]}</p>
-          {page === 3 && (
-            <div className="privacy-note">
-              <strong>{copy.onboardingPrivacyTitle}</strong>
-              <span>{copy.onboardingPrivacyBody}</span>
-            </div>
-          )}
+    
+                {index === animations.length - 1 && (
+                  <div className="onboarding-actions onboarding-final">
+                    <button type="button" className="dube-primary onboarding-next" onClick={finish}>
+                      {copy.onboardingGetStarted}
+                    </button>
+                  </div>
+                )}
+              </section>
+            );
+          })}
         </div>
       </div>
 
-      <div className="onboarding-bottom">
-        <div className="page-dots" aria-hidden="true">
+      <div className="onboarding-progress">
+        <div className="page-dots">
           {animations.map((name, index) => (
-            <span key={name} className={index === page ? 'active' : ''} />
+            <button
+              key={name}
+              type="button"
+              className={index === page ? 'active' : ''}
+              aria-label={`Go to slide ${index + 1}`}
+              aria-current={index === page ? 'true' : undefined}
+              onClick={() => goTo(index)}
+            />
           ))}
-        </div>
-        <div className="onboarding-actions">
-          <button
-            type="button"
-            className="onboarding-back"
-            onClick={() => (page > 0 ? setPage((value) => value - 1) : finish())}
-          >
-            {copy.onboardingBack}
-          </button>
-          <button type="button" className="dube-primary onboarding-next" onClick={next}>
-            {page === 3 ? copy.onboardingGetStarted : copy.onboardingNext}
-          </button>
         </div>
       </div>
     </div>
