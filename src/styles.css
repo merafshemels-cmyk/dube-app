@@ -1524,6 +1524,14 @@ tbody tr:last-child td {
   background: transparent;
 }
 
+.auth-screen.auth-screen:not(.register-mode) .auth-body .dube-form {
+  padding: 32px;
+  border: 1px solid #e6ebf2;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 24px 70px rgba(14, 39, 74, 0.18);
+}
+
 /* ── Web → Android app download ────────────────────────────────────────── */
 .app-download-fab {
   position: fixed;
