@@ -1178,12 +1178,6 @@ tbody tr:last-child td {
   font-size: clamp(40px, 10vw, 62px);
 }
 
-/* Use the heaviest Ethiopic weight for the welcome title and intro. */
-.onboarding-copy.welcome h1,
-.onboarding-copy.welcome p {
-  font-weight: 900;
-}
-
 .onboarding-copy p {
   margin: 0;
   color: rgba(255, 255, 255, 0.96);
@@ -1338,11 +1332,6 @@ tbody tr:last-child td {
   .onboarding-slide .onboarding-copy p {
     color: rgba(255, 255, 255, 0.96);
     font-weight: 800;
-  }
-
-  .onboarding-slide .onboarding-copy.welcome h1,
-  .onboarding-slide .onboarding-copy.welcome p {
-    font-weight: 900;
   }
 
   .onboarding-slide .onboarding-scroll-hint {
