@@ -1513,6 +1513,17 @@ tbody tr:last-child td {
   text-align: center;
 }
 
+/* Blue sign-in backdrop with a white "Welcome back" card. */
+.auth-screen.auth-screen:not(.register-mode) {
+  background:
+    radial-gradient(ellipse at 78% 70%, rgba(11, 112, 209, 0.38), transparent 45%),
+    linear-gradient(145deg, #071b38 0%, #0b3565 55%, #064c7b 100%);
+}
+
+.auth-screen.auth-screen:not(.register-mode) .auth-hero {
+  background: transparent;
+}
+
 /* ── Web → Android app download ────────────────────────────────────────── */
 .app-download-fab {
   position: fixed;
