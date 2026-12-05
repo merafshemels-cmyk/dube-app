@@ -204,14 +204,18 @@ export function Onboarding({ lang, onLangChange, onFinished }: Props) {
     return () => observer.disconnect();
   }, []);
 
-  // Ease wheel scrolling on desktop so the full-screen slides glide instead of
-  // jumping a notch at a time. Touch, keyboard and reduced-motion users keep
-  // native scrolling.
+  // Move one full page per wheel gesture on desktop, with a quick ease, so the
+  // story always lands on a slide instead of stopping halfway. Touch, keyboard
+  // and reduced-motion users keep native scrolling.
   useEffect(() => {
     const root = scrollerRef.current;
     if (!root) return;
     if (!window.matchMedia?.('(pointer: fine)').matches) return;
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+
+    const DURATION = 380;
+    const GESTURE_GAP = 80;
+    const MIN_DELTA = 10;
 
     const maxScroll = () => root.scrollHeight - root.clientHeight;
     const slideOffsets = () =>
@@ -223,61 +227,64 @@ export function Onboarding({ lang, onLangChange, onFinished }: Props) {
           root.scrollTop
         );
       });
-    const nearestSlide = (value: number) => {
-      const offsets = slideOffsets();
-      return offsets.reduce(
-        (best, offset) =>
-          Math.abs(offset - value) < Math.abs(best - value) ? offset : best,
-        offsets[0] ?? 0,
-      );
-    };
 
-    let current = root.scrollTop;
-    let target = current;
     let frame = 0;
-    let settle = 0;
+    let locked = false;
     let gestureDelta = 0;
+    let gestureTriggered = false;
     let lastWheelAt = 0;
 
-    const tick = () => {
-      const distance = target - current;
-      if (Math.abs(distance) < 0.6) {
-        current = target;
-        root.scrollTop = current;
-        frame = 0;
-        return;
+    const goToPage = (direction: number) => {
+      const offsets = slideOffsets();
+      if (!offsets.length) return;
+      let closest = 0;
+      for (let i = 1; i < offsets.length; i += 1) {
+        if (
+          Math.abs(offsets[i] - root.scrollTop) <
+          Math.abs(offsets[closest] - root.scrollTop)
+        ) {
+          closest = i;
+        }
       }
-      current += distance * 0.16;
-      root.scrollTop = current;
-      frame = requestAnimationFrame(tick);
-    };
+      const nextIndex = Math.max(
+        0,
+        Math.min(closest + direction, offsets.length - 1),
+      );
+      const start = root.scrollTop;
+      const end = Math.max(0, Math.min(offsets[nextIndex], maxScroll()));
+      if (Math.abs(end - start) < 1) return;
 
-    const glideToSlide = () => {
-      settle = 0;
-      // Only snap after a real scroll gesture, so a small nudge never springs
-      // the page back to the top of the current slide.
-      if (Math.abs(gestureDelta) >= root.clientHeight * 0.25) {
-        target = Math.max(0, Math.min(nearestSlide(current), maxScroll()));
-      }
-      gestureDelta = 0;
-      if (!frame) frame = requestAnimationFrame(tick);
+      locked = true;
+      const startedAt = performance.now();
+      const step = (now: number) => {
+        const progress = Math.min(1, (now - startedAt) / DURATION);
+        const eased = 1 - (1 - progress) ** 3;
+        root.scrollTop = start + (end - start) * eased;
+        if (progress < 1) {
+          frame = requestAnimationFrame(step);
+        } else {
+          root.scrollTop = end;
+          frame = 0;
+          locked = false;
+        }
+      };
+      frame = requestAnimationFrame(step);
     };
 
     const onWheel = (event: WheelEvent) => {
       if (!event.deltaY || event.ctrlKey || event.deltaMode !== 0) return;
       event.preventDefault();
-      const now = Date.now();
-      if (now - lastWheelAt > 200) gestureDelta = 0;
-      lastWheelAt = now;
-      gestureDelta += event.deltaY;
-      if (!frame) {
-        current = root.scrollTop;
-        target = current;
+      const now = performance.now();
+      if (now - lastWheelAt > GESTURE_GAP) {
+        gestureDelta = 0;
+        gestureTriggered = false;
       }
-      target = Math.max(0, Math.min(target + event.deltaY, maxScroll()));
-      if (!frame) frame = requestAnimationFrame(tick);
-      window.clearTimeout(settle);
-      settle = window.setTimeout(glideToSlide, 180);
+      lastWheelAt = now;
+      if (locked || gestureTriggered) return;
+      gestureDelta += event.deltaY;
+      if (Math.abs(gestureDelta) < MIN_DELTA) return;
+      gestureTriggered = true;
+      goToPage(gestureDelta > 0 ? 1 : -1);
     };
 
     root.style.scrollSnapType = 'none';
@@ -285,7 +292,6 @@ export function Onboarding({ lang, onLangChange, onFinished }: Props) {
     return () => {
       root.style.scrollSnapType = '';
       root.removeEventListener('wheel', onWheel);
-      window.clearTimeout(settle);
       if (frame) cancelAnimationFrame(frame);
     };
   }, []);
