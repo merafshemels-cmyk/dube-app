@@ -1318,6 +1318,19 @@ tbody tr:last-child td {
   text-transform: uppercase;
 }
 
+/* Match the phone's bold, bright text on wide screens. */
+@media (min-width: 900px) {
+  .onboarding-slide .onboarding-copy p {
+    color: rgba(255, 255, 255, 0.96);
+    font-weight: 800;
+  }
+
+  .onboarding-slide .onboarding-scroll-hint {
+    color: rgba(255, 255, 255, 0.78);
+    font-weight: 800;
+  }
+}
+
 .onboarding-scroll-hint-chevron {
   font-size: clamp(18px, 4.6vw, 24px);
   line-height: 1;
