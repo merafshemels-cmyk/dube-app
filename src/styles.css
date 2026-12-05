@@ -1516,25 +1516,31 @@ tbody tr:last-child td {
 /* ── Web → Android app download ────────────────────────────────────────── */
 .app-download-fab {
   position: fixed;
-  right: 16px;
-  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  right: 18px;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
   z-index: 35;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 14px 8px 8px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 16px;
-  background: #022659;
-  color: #fff;
+  display: grid;
+  width: 62px;
+  height: 62px;
+  place-items: center;
+  border: 1px solid rgba(2, 38, 89, 0.14);
+  border-radius: 50%;
+  background: #fff;
   text-decoration: none;
-  box-shadow: 0 12px 30px rgba(1, 16, 44, 0.32);
-  transition: transform 140ms ease, box-shadow 140ms ease;
+  box-shadow:
+    0 14px 32px rgba(1, 16, 44, 0.28),
+    0 2px 6px rgba(1, 16, 44, 0.16);
+  animation: download-fab-bob 4s ease-in-out infinite;
+  transition: transform 160ms ease, box-shadow 160ms ease;
 }
 
-.app-download-fab:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 16px 36px rgba(1, 16, 44, 0.38);
+.app-download-fab:hover,
+.app-download-fab:focus-visible {
+  animation-play-state: paused;
+  transform: translateY(-3px);
+  box-shadow:
+    0 18px 40px rgba(1, 16, 44, 0.34),
+    0 3px 8px rgba(1, 16, 44, 0.18);
 }
 
 .app-download-fab:focus-visible {
@@ -1542,39 +1548,74 @@ tbody tr:last-child td {
   outline-offset: 3px;
 }
 
-.app-download-fab-icon {
+.app-download-fab-logo {
+  display: block;
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+}
+
+.app-download-fab-badge {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
   display: grid;
-  flex: none;
-  width: 34px;
-  height: 34px;
+  width: 24px;
+  height: 24px;
   place-items: center;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.14);
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--blue);
   color: #fff;
+  box-shadow: 0 2px 6px rgba(1, 16, 44, 0.28);
 }
 
-.app-download-fab-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  line-height: 1.15;
-  white-space: nowrap;
-}
-
-.app-download-fab-copy strong {
-  font-size: 13px;
+.app-download-fab-tip {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 12px);
+  padding: 7px 11px;
+  border-radius: 10px;
+  background: #022659;
+  color: #fff;
+  font-size: 12px;
   font-weight: 800;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-50%) translateX(4px);
+  transition: opacity 140ms ease, transform 140ms ease;
 }
 
-.app-download-fab-copy span {
-  color: #c6d5ec;
-  font-size: 10.5px;
-  font-weight: 700;
+.app-download-fab:hover .app-download-fab-tip,
+.app-download-fab:focus-visible .app-download-fab-tip {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+@keyframes download-fab-bob {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-download-fab {
+    animation: none;
+  }
 }
 
 @media (max-width: 767px) {
   .app-download-fab-above-nav {
-    bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .app-download-fab-tip {
+    display: none;
   }
 }
 

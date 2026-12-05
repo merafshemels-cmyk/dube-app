@@ -6,25 +6,23 @@ export const APP_DOWNLOAD_URL =
 
 export const downloadAppCopy: Record<
   DubeLang,
-  { action: string; meta: string; menu: string; label: string }
+  { menu: string; tip: string; label: string }
 > = {
   en: {
-    action: 'Download',
-    meta: 'APK for Android',
     menu: 'Download the app',
+    tip: 'Download APK',
     label: 'Download the Dube app for Android',
   },
   am: {
-    action: 'አውርድ',
-    meta: 'APK ለ Android',
     menu: 'አፕሊኬሽኑን አውርድ',
+    tip: 'APK አውርድ',
     label: 'የዱቤ አፕሊኬሽንን ለ Android አውርድ',
   },
 };
 
 /**
- * Floating APK download shown on every web page. Pass `aboveNav` when the
- * mobile bottom navigation is on screen so the two do not overlap.
+ * Floating app icon shown on every web page. Pass `aboveNav` when the mobile
+ * bottom navigation is on screen so the two do not overlap.
  */
 export function DownloadAppFab({
   lang,
@@ -43,14 +41,21 @@ export function DownloadAppFab({
       aria-label={copy.label}
       title={copy.label}
     >
-      <span className="app-download-fab-icon" aria-hidden="true">
+      <img
+        className="app-download-fab-logo"
+        src="/assets/images/dube_logo.png"
+        width={54}
+        height={54}
+        alt=""
+      />
+      <span className="app-download-fab-badge" aria-hidden="true">
         <svg
           viewBox="0 0 24 24"
-          width="20"
-          height="20"
+          width="14"
+          height="14"
           fill="none"
           stroke="currentColor"
-          strokeWidth="2.2"
+          strokeWidth="2.6"
           strokeLinecap="round"
           strokeLinejoin="round"
         >
@@ -59,10 +64,7 @@ export function DownloadAppFab({
           <path d="M5 20h14" />
         </svg>
       </span>
-      <span className="app-download-fab-copy">
-        <strong>{copy.action}</strong>
-        <span>{copy.meta}</span>
-      </span>
+      <span className="app-download-fab-tip">{copy.tip}</span>
     </a>
   );
 }
