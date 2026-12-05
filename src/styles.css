@@ -23,6 +23,15 @@
   src: url('/assets/fonts/Inter-ExtraBold.ttf') format('truetype');
   font-weight: 800;
 }
+@font-face {
+  font-family: 'Noto Sans Ethiopic';
+  src: url('/assets/fonts/NotoSansEthiopic-Ethiopic.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  unicode-range: U+030E, U+1200-1399, U+2D80-2DDE, U+AB01-AB2E, U+1E7E0-1E7E6,
+    U+1E7E8-1E7EB, U+1E7ED-1E7EE, U+1E7F0-1E7FE;
+}
 
 :root {
   --canvas: #ecf3fa;
@@ -50,8 +59,8 @@
   --on-navy: #f3f8fd;
   --shadow: 0 18px 45px rgba(2, 38, 89, 0.1);
 
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
-    'Segoe UI', sans-serif;
+  font-family: Inter, 'Noto Sans Ethiopic', ui-sans-serif, system-ui, -apple-system,
+    BlinkMacSystemFont, 'Segoe UI', sans-serif;
   color: var(--ink);
   background: var(--canvas);
   font-synthesis: none;
@@ -1169,6 +1178,12 @@ tbody tr:last-child td {
   font-size: clamp(40px, 10vw, 62px);
 }
 
+/* Use the heaviest Ethiopic weight for the welcome title and intro. */
+.onboarding-copy.welcome h1,
+.onboarding-copy.welcome p {
+  font-weight: 900;
+}
+
 .onboarding-copy p {
   margin: 0;
   color: rgba(255, 255, 255, 0.96);
@@ -1323,6 +1338,11 @@ tbody tr:last-child td {
   .onboarding-slide .onboarding-copy p {
     color: rgba(255, 255, 255, 0.96);
     font-weight: 800;
+  }
+
+  .onboarding-slide .onboarding-copy.welcome h1,
+  .onboarding-slide .onboarding-copy.welcome p {
+    font-weight: 900;
   }
 
   .onboarding-slide .onboarding-scroll-hint {
