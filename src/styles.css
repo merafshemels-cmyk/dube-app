@@ -1352,6 +1352,14 @@ tbody tr:last-child td {
   font-weight: 800;
 }
 
+/* Keep the Get Started action centered and clear of the privacy note on wide screens. */
+@media (min-width: 900px) {
+  .onboarding-slide .onboarding-final {
+    justify-content: center;
+    margin: 20px auto 0;
+  }
+}
+
 .onboarding-back,
 .onboarding-next {
   width: 170px;
