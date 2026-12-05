@@ -1516,8 +1516,8 @@ tbody tr:last-child td {
 /* ── Web → Android app download ────────────────────────────────────────── */
 .app-download-fab {
   position: fixed;
-  right: 18px;
-  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  left: 18px;
+  bottom: calc(34px + env(safe-area-inset-bottom, 0px));
   z-index: 35;
   display: grid;
   width: 62px;
@@ -1573,7 +1573,7 @@ tbody tr:last-child td {
 .app-download-fab-tip {
   position: absolute;
   top: 50%;
-  right: calc(100% + 12px);
+  left: calc(100% + 12px);
   padding: 7px 11px;
   border-radius: 10px;
   background: #022659;
@@ -1583,7 +1583,7 @@ tbody tr:last-child td {
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
-  transform: translateY(-50%) translateX(4px);
+  transform: translateY(-50%) translateX(-4px);
   transition: opacity 140ms ease, transform 140ms ease;
 }
 
