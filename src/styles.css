@@ -1572,6 +1572,26 @@ tbody tr:last-child td {
   width: 54px;
   height: 54px;
   object-fit: contain;
+  animation: download-logo-glow 2.8s ease-in-out infinite;
+}
+
+@keyframes download-logo-glow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 2px rgba(37, 106, 255, 0.5))
+      drop-shadow(0 0 7px rgba(37, 106, 255, 0.28));
+  }
+  50% {
+    filter: drop-shadow(0 0 6px rgba(37, 106, 255, 0.95))
+      drop-shadow(0 0 16px rgba(37, 106, 255, 0.55));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-download-fab-logo {
+    animation: none;
+    filter: drop-shadow(0 0 6px rgba(37, 106, 255, 0.7));
+  }
 }
 
 .app-download-fab-badge {
