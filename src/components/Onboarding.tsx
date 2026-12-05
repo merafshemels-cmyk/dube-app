@@ -204,6 +204,92 @@ export function Onboarding({ lang, onLangChange, onFinished }: Props) {
     return () => observer.disconnect();
   }, []);
 
+  // Ease wheel scrolling on desktop so the full-screen slides glide instead of
+  // jumping a notch at a time. Touch, keyboard and reduced-motion users keep
+  // native scrolling.
+  useEffect(() => {
+    const root = scrollerRef.current;
+    if (!root) return;
+    if (!window.matchMedia?.('(pointer: fine)').matches) return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+
+    const maxScroll = () => root.scrollHeight - root.clientHeight;
+    const slideOffsets = () =>
+      slideRefs.current.map((slide) => {
+        if (!slide) return 0;
+        return (
+          slide.getBoundingClientRect().top -
+          root.getBoundingClientRect().top +
+          root.scrollTop
+        );
+      });
+    const nearestSlide = (value: number) => {
+      const offsets = slideOffsets();
+      return offsets.reduce(
+        (best, offset) =>
+          Math.abs(offset - value) < Math.abs(best - value) ? offset : best,
+        offsets[0] ?? 0,
+      );
+    };
+
+    let current = root.scrollTop;
+    let target = current;
+    let frame = 0;
+    let settle = 0;
+    let gestureDelta = 0;
+    let lastWheelAt = 0;
+
+    const tick = () => {
+      const distance = target - current;
+      if (Math.abs(distance) < 0.6) {
+        current = target;
+        root.scrollTop = current;
+        frame = 0;
+        return;
+      }
+      current += distance * 0.16;
+      root.scrollTop = current;
+      frame = requestAnimationFrame(tick);
+    };
+
+    const glideToSlide = () => {
+      settle = 0;
+      // Only snap after a real scroll gesture, so a small nudge never springs
+      // the page back to the top of the current slide.
+      if (Math.abs(gestureDelta) >= root.clientHeight * 0.25) {
+        target = Math.max(0, Math.min(nearestSlide(current), maxScroll()));
+      }
+      gestureDelta = 0;
+      if (!frame) frame = requestAnimationFrame(tick);
+    };
+
+    const onWheel = (event: WheelEvent) => {
+      if (!event.deltaY || event.ctrlKey || event.deltaMode !== 0) return;
+      event.preventDefault();
+      const now = Date.now();
+      if (now - lastWheelAt > 200) gestureDelta = 0;
+      lastWheelAt = now;
+      gestureDelta += event.deltaY;
+      if (!frame) {
+        current = root.scrollTop;
+        target = current;
+      }
+      target = Math.max(0, Math.min(target + event.deltaY, maxScroll()));
+      if (!frame) frame = requestAnimationFrame(tick);
+      window.clearTimeout(settle);
+      settle = window.setTimeout(glideToSlide, 180);
+    };
+
+    root.style.scrollSnapType = 'none';
+    root.addEventListener('wheel', onWheel, { passive: false });
+    return () => {
+      root.style.scrollSnapType = '';
+      root.removeEventListener('wheel', onWheel);
+      window.clearTimeout(settle);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, []);
+
   function finish() {
     localStorage.setItem('dube_onboarding_completed_v1', 'true');
     onFinished();
