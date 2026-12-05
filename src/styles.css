@@ -902,6 +902,11 @@ tbody tr:last-child td {
   scroll-snap-align: start;
 }
 
+/* Leave room for the floating download button under the Get Started action. */
+.onboarding-slide:last-child {
+  padding-bottom: 140px;
+}
+
 .onboarding-slide .onboarding-stage {
   width: 100%;
   max-width: 720px;
@@ -1536,7 +1541,7 @@ tbody tr:last-child td {
 .app-download-fab {
   position: fixed;
   left: 18px;
-  bottom: calc(26px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(34px + env(safe-area-inset-bottom, 0px));
   z-index: 35;
   display: grid;
   width: 62px;
