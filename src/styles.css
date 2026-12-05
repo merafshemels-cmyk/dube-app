@@ -1334,6 +1334,10 @@ tbody tr:last-child td {
     font-weight: 800;
   }
 
+  .onboarding-slide .onboarding-copy.welcome h1 {
+    font-size: clamp(42px, 5vw, 68px);
+  }
+
   .onboarding-slide .onboarding-scroll-hint {
     color: rgba(255, 255, 255, 0.78);
     font-weight: 800;
