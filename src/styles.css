@@ -1517,7 +1517,7 @@ tbody tr:last-child td {
 .app-download-fab {
   position: fixed;
   left: 18px;
-  bottom: calc(34px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(26px + env(safe-area-inset-bottom, 0px));
   z-index: 35;
   display: grid;
   width: 62px;
