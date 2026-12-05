@@ -6,6 +6,7 @@ import type { Shop } from '../lib/dubeData';
 import { formatPhoneForDisplay } from '../lib/phone';
 import { initials as formatInitials } from '../lib/dubeFormats';
 import { supabase } from '../lib/supabase';
+import { APP_DOWNLOAD_URL, downloadAppCopy } from './DownloadApp';
 
 type Props = {
   user: User;
@@ -170,6 +171,11 @@ export function ProfileView({
             onClick={() => void syncNow()}
           />
           <MenuTile
+            icon="⬇"
+            label={downloadAppCopy[lang].menu}
+            href={APP_DOWNLOAD_URL}
+          />
+          <MenuTile
             icon="✦"
             label={tr(lang, 'onboardingReplay')}
             onClick={onReplayOnboarding}
@@ -276,24 +282,37 @@ function MenuTile({
   trailing,
   danger = false,
   onClick,
+  href,
 }: {
   icon: string;
   label: string;
   trailing?: string;
   danger?: boolean;
-  onClick: () => void;
+  onClick?: () => void;
+  href?: string;
 }) {
-  return (
-    <button
-      type="button"
-      className={`dube-menu-tile ${danger ? 'dube-menu-tile-danger' : ''}`}
-      onClick={onClick}
-    >
+  const className = `dube-menu-tile ${danger ? 'dube-menu-tile-danger' : ''}`;
+  const content = (
+    <>
       <span className="dube-menu-icon" aria-hidden="true">
         {icon}
       </span>
       <span className="dube-menu-label">{label}</span>
       {trailing && <span className="dube-menu-trailing">{trailing}</span>}
+    </>
+  );
+
+  if (href) {
+    return (
+      <a className={className} href={href} download rel="noopener">
+        {content}
+      </a>
+    );
+  }
+
+  return (
+    <button type="button" className={className} onClick={onClick}>
+      {content}
     </button>
   );
 }

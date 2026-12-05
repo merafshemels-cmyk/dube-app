@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { ShopkeeperShell } from './components/ShopkeeperShell';
+import { DownloadAppFab } from './components/DownloadApp';
 import { Login } from './components/Login';
 import { Onboarding } from './components/Onboarding';
 import type { DubeLang } from './lib/dubeStrings';
@@ -86,29 +87,21 @@ export default function App() {
     return <div className="dube-splash"><span>dube</span></div>;
   }
 
-  if (!introDone) {
-    return (
-      <Onboarding
-        lang={lang}
-        onLangChange={changeLanguage}
-        onFinished={() => setIntroDone(true)}
-      />
-    );
-  }
-
-  if (!session) {
-    return (
-      <Login
-        lang={lang}
-        onLangChange={changeLanguage}
-        onSignedIn={() => {
-          void supabase.auth.getSession().then(({ data }) => setSession(data.session));
-        }}
-      />
-    );
-  }
-
-  return (
+  const screen = !introDone ? (
+    <Onboarding
+      lang={lang}
+      onLangChange={changeLanguage}
+      onFinished={() => setIntroDone(true)}
+    />
+  ) : !session ? (
+    <Login
+      lang={lang}
+      onLangChange={changeLanguage}
+      onSignedIn={() => {
+        void supabase.auth.getSession().then(({ data }) => setSession(data.session));
+      }}
+    />
+  ) : (
     <ShopkeeperShell
       key={session.user.id}
       user={session.user}
@@ -117,5 +110,12 @@ export default function App() {
       onSignOut={() => setSession(null)}
       onReplayOnboarding={() => setIntroDone(false)}
     />
+  );
+
+  return (
+    <>
+      {screen}
+      <DownloadAppFab lang={lang} aboveNav={introDone && Boolean(session)} />
+    </>
   );
 }
